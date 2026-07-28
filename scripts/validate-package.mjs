@@ -29,7 +29,7 @@ const translations = ['README.md', 'README.zh-CN.md', 'README.ja.md'];
 const languageNav = '[English](README.md) | [中文](README.zh-CN.md) | [日本語](README.ja.md)';
 
 if (!/^---\nname: codex-control-tower\n/m.test(skill)) errors.push('skills/codex-control-tower/SKILL.md has invalid name metadata.');
-if (!/version: 1\.1\.0/.test(skill)) errors.push('skills/codex-control-tower/SKILL.md is missing version 1.1.0 metadata.');
+if (!/version: 1\.1\.1/.test(skill)) errors.push('skills/codex-control-tower/SKILL.md is missing version 1.1.1 metadata.');
 if (!/^---\nname: handoff\n/m.test(handoff)) errors.push('skills/handoff/SKILL.md has invalid name metadata.');
 if (/(argument-hint|disable-model-invocation)/.test(handoff)) errors.push('handoff contains unsupported Codex front matter.');
 if (!english.includes('MIT License') || !english.includes('Matt Pocock')) errors.push('README is missing license or attribution text.');
@@ -41,7 +41,7 @@ for (const heading of ['## Context brief', '## Acceptance capsules', '## Recover
 for (const file of translations) {
   const content = read(file);
   if (!content.includes(languageNav)) errors.push(`${file} is missing the language navigation.`);
-  if (!content.includes('1.1.0')) errors.push(`${file} is missing the current version.`);
+  if (!content.includes('1.1.1')) errors.push(`${file} is missing the current version.`);
   if (!content.includes('https://github.com/Hiroshi7296/codex-control-tower')) errors.push(`${file} is missing the canonical repository URL.`);
 }
 

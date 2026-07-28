@@ -8,7 +8,7 @@
 
 `codex-control-tower` は、独立した Codex Desktop タスクを落ち着いた目的志向の wave として進めるための skill です。並列化に本当に価値があるかを判断し、各タスクを集中させ、結果がレビューされ明確に完了することを支えます。
 
-現在のリリース：`1.1.0` · [MIT License](LICENSE)
+現在のリリース：`1.1.1` · [MIT License](LICENSE)
 
 ## このプロジェクトが存在する理由
 
