@@ -24,6 +24,7 @@ It is not a permanent answer. As models gain longer contexts without losing qual
 - **Accept with a Capsule.** Each accepted task leaves a four-line record of the change, proof, one fact worth retaining, and its next step.
 - **Recover without replaying everything.** After compression or a controller change, resume from the brief, open task states, decisions, and recent accepted capsules—not from a pile of full transcripts.
 - **Transfer less, retain more.** Handoffs use fixed fields for facts, decisions, evidence, next action, blockers, and questions—so detail stays precise without carrying narrative history.
+- **Spend context where it matters.** A simple continuation targets 240 tokens, a normal engineering handoff 400, and a dependency-heavy one can use up to 600—only when every line changes the next decision.
 
 ## Why people use it
 
