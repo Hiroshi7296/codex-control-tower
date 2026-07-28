@@ -8,7 +8,7 @@
 
 `codex-control-tower` helps you guide independent Codex Desktop tasks as one calm, purposeful wave. It decides when parallel work is genuinely worthwhile, keeps each task focused, and makes sure the result is reviewed and closed out.
 
-Current release: `1.1.1` · [MIT License](LICENSE)
+Current release: `1.2.0` · [MIT License](LICENSE)
 
 ## Why this exists
 
@@ -23,6 +23,7 @@ It is not a permanent answer. As models gain longer contexts without losing qual
 - **Start with a Context Brief.** The tower records only the goal, stable facts, decisions, non-goals, and acceptance bar for the current wave.
 - **Accept with a Capsule.** Each accepted task leaves a four-line record of the change, proof, one fact worth retaining, and its next step.
 - **Recover without replaying everything.** After compression or a controller change, resume from the brief, open task states, decisions, and recent accepted capsules—not from a pile of full transcripts.
+- **Transfer less, retain more.** Handoffs use fixed fields for facts, decisions, evidence, next action, blockers, and questions—so detail stays precise without carrying narrative history.
 
 ## Why people use it
 

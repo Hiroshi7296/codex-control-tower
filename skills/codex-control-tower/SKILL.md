@@ -2,7 +2,7 @@
 name: codex-control-tower
 description: Coordinate independent Codex Desktop tasks only when parallelism has a clear efficiency gain. Use when the user asks to start parallel tasks, 开启并行任务, 多会话协作, 並列タスクを開始, 複数セッションで協業, タスク wave を管理, タスクを監視, manage a task wave, monitor tasks, or close a task lifecycle.
 metadata:
-  version: 1.1.1
+  version: 1.2.0
 ---
 
 # Codex Control Tower
@@ -35,6 +35,18 @@ Before opening a task, create a controller-owned task map with every proposed sl
 Keep coupled edits, hot files, migrations, deploys, user/product decisions, integration, and final acceptance in the controller. Browser control and authenticated/shared-data actions have one explicit owner; default them to the controller. A task without an exclusive boundary remains serial or is merged into its owner task.
 
 Completion: every dispatched task has a non-overlapping ownership boundary, a dependency status, and one controller-designated browser/side-effect owner.
+
+## Precision writing contract
+
+Use compact, literal language in every task prompt, ledger entry, decision, and handoff:
+
+- Write one observable claim per line: **subject → state/action → object**. Use exact paths, IDs, commits, checks, or URLs instead of narrative history.
+- Keep **Fact**, **Decision**, and **Question** separate. A Fact has an evidence pointer; a Decision names its owner and effect; a Question names the task it blocks.
+- Replace evaluative words such as “clean”, “ready”, or “better” with a completion test or observable result.
+- State one next owner, one next action, and one acceptance test. Use `none` only when a fixed field has no value.
+- Preserve detail through pointers, not repetition. A referenced artifact is the detail; the transfer record states why the receiver needs it.
+
+Completion: every controller-written transfer can be acted on without resolving a pronoun, an undefined status, or an unbounded adjective.
 
 ## Model roles and effort budget
 
@@ -72,12 +84,12 @@ Created: <ISO timestamp>
 
 ## Context brief
 
-- Goal: <one sentence>
-- Stable facts: <up to 3 facts a task must not rediscover>
-- Decisions and constraints: <up to 3 confirmed choices/guards>
-- Non-goals: <what this wave must not broaden>
-- Acceptance: <what makes the wave complete>
-- Open question: <only if it blocks a task>
+- Goal: <verb + object>; done when <check>
+- Facts: <F1 observable fact; evidence: path/line | commit | check> (max 3)
+- Decisions: <D1 owner chose <choice>; effect: <boundary>> (max 3)
+- Boundary: in <allowed scope>; out <excluded scope>
+- Acceptance: <proof that completes this wave>
+- Question: <owner + exact question>; blocks <task-id> | none
 
 | Task | Task ID | Host | Mode | Scope / exclusive files | Depends on | State | Evidence / next action |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -85,16 +97,16 @@ Created: <ISO timestamp>
 
 ## Controller decisions / conflicts
 
-- <timestamp> — <decision; affected task ids>
+- <timestamp> — D<n>: <owner chose <choice>; effect: <task IDs/boundary>>
 
 ## Acceptance capsules
 
 ### <task-id> — accepted <timestamp>
 
-- Change: <what was accepted>
-- Proof: <one direct check or evidence>
-- New stable fact: <only a fact later work must retain>
-- Next: <integration, follow-up, or none>
+- Change: <subject changed <artifact>; result: <observable outcome>>
+- Proof: <path/line | commit | check and result>
+- Fact: <F<n> retained fact; evidence: <pointer> | none
+- Next: <owner action>; accept: <test> | none
 
 ## Reclaim queue
 
@@ -104,7 +116,7 @@ Created: <ISO timestamp>
 - [ ] delete this ledger after final summary
 ```
 
-The Context Brief is the compact source of truth for this wave. Keep every field short; update it only when a controller-verified decision or stable fact changes. The ledger is a short-lived controller index, not a second owner plan. Acceptance Capsules retain only what a later controller needs after a task is accepted; they are not task transcripts. Tasks may read the ledger but never change task state, the Context Brief, dependencies, or another task's row. A Git common-dir ledger is shared only by worktrees on the same host; for cross-host work, the controller's task record is authoritative and messages carry only the minimum delta.
+The Context Brief is the compact source of truth for this wave; target **160 tokens or fewer**. Update it only when a controller-verified decision or stable fact changes. The ledger is a short-lived controller index, not a second owner plan. Acceptance Capsules retain only what a later controller needs after a task is accepted; they are not task transcripts. Tasks may read the ledger but never change task state, the Context Brief, dependencies, or another task's row. A Git common-dir ledger is shared only by worktrees on the same host; for cross-host work, the controller's task record is authoritative and messages carry only the minimum delta.
 
 Completion: the ledger shows the expected gain, one row per open task, and no duplicated requirements.
 
@@ -136,7 +148,8 @@ BROWSER / SIDE EFFECTS: <not allowed | isolated fixture only | explicit owner>
 CONTEXT PACK: <handoff path and one-line purpose | initial prompt sufficient>
 CONTEXT BRIEF: <the 2–6 bullets relevant to this task; do not paste the full ledger>
 VERIFY: <one or two focused checks>
-HANDOFF: Stop at ready-for-review with status, files, checks, gaps, and exact SHA/worktree if applicable. Do not merge, push, deploy, run shared-browser acceptance, or broaden scope. Wait for controller review.
+RETURN: ≤120 tokens, one line per field — STATUS: <ready-for-review | blocked>; CHANGE: <artifact + result>; PROOF: <pointer + result>; NEXT: <owner action + acceptance>; ASK: <exact upstream question | none>
+HANDOFF: Stop at ready-for-review. Preserve the assigned scope and wait for controller review.
 LEDGER: Read-only reference at <path>, if reachable on this host.
 ```
 
@@ -164,7 +177,7 @@ Completion: the controller can name the current goal, non-goals, accepted facts,
 ## Review, rework, acceptance, and reclamation
 
 1. The controller reviews a `ready-for-review` task before acceptance: inspect the bounded diff/evidence and rerun the one check most likely to falsify the result.
-2. If the task needs correction, update its row to `rework` and send one complete `R1` to the same task. Keep its title, ledger row, worktree, and ownership; the task returns to `ready-for-review` only after focused proof. Do not create a replacement task for ordinary rework.
+2. If the task needs correction, update its row to `rework` and send one complete `R1` to the same task: `EXPECTED: <acceptance test>; OBSERVED: <evidence>; ACTION: <bounded correction>; RETURN: <focused proof>`. Keep its title, ledger row, worktree, and ownership; the task returns to `ready-for-review` only after focused proof. Do not create a replacement task for ordinary rework.
 3. Only the controller may mark `accepted`. Acceptance means the task result passed its promised proof; it does not yet mean the task is reclaimable. Immediately add one four-line Acceptance Capsule to the ledger; omit anything a later controller does not need.
 4. Integrate accepted code in the controller's authorized surface, or explicitly record `no-integration` for a read-only task. Mark `integrated` only after that boundary is complete.
 5. Send the final disposition, archive with `codex_app__set_thread_archived`, unpin if appropriate, and remove a clean worktree/branch only after integration/no-integration is recorded. Preserve dirty or unintegrated work and keep the task ledger row `blocked` or `rework`.
