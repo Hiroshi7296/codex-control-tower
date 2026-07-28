@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">Codex Control Tower benefits</title>
+  <desc id="desc">A simple product diagram showing one goal entering Codex Control Tower and producing clear ownership, focused progress, and a reliable finish.</desc>
+  <style>
+    text { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+    .title { fill: #111827; font-size: 26px; font-weight: 700; }
+    .subtitle { fill: #6b7280; font-size: 15px; }
+    .node-title { fill: #111827; font-size: 17px; font-weight: 700; }
+    .node-copy { fill: #6b7280; font-size: 13px; }
+    .small { fill: #6b7280; font-size: 12px; }
+  </style>
+  <defs>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2563eb"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#111827" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="960" height="520" fill="#ffffff"/>
+  <text x="480" y="54" text-anchor="middle" class="title">Turn parallel work into calm progress</text>
+  <text x="480" y="82" text-anchor="middle" class="subtitle">Codex Control Tower keeps every moving part clear and purposeful.</text>
+
+  <rect x="405" y="110" width="150" height="34" rx="17" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.5"/>
+  <text x="480" y="132" text-anchor="middle" class="small">Your bigger goal</text>
+
+  <rect x="330" y="162" width="300" height="180" rx="22" fill="#eff6ff" stroke="#93c5fd" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="480" cy="211" r="38" fill="#2563eb"/>
+  <path d="M480 183l18 11v23l-18 11-18-11v-23z" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M480 194v23M462 205h36" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  <text x="480" y="289" text-anchor="middle" class="node-title">Control Tower</text>
+  <text x="480" y="316" text-anchor="middle" class="node-copy">Decide what should run together.</text>
+
+  <path d="M480 342 V370 H170 V390" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+  <path d="M480 342 V390" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+  <path d="M480 342 V370 H790 V390" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+  <rect x="40" y="390" width="260" height="90" rx="14" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+  <circle cx="84" cy="427" r="18" fill="#dcfce7"/>
+  <path d="M77 427l5 5 10-11" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="116" y="425" class="node-title">Clear owners</text>
+  <text x="116" y="449" class="node-copy">Everyone knows their part.</text>
+
+  <rect x="350" y="390" width="260" height="90" rx="14" fill="#faf5ff" stroke="#ddd6fe" stroke-width="1.5"/>
+  <circle cx="394" cy="427" r="18" fill="#ede9fe"/>
+  <path d="M386 432l8-11 7 6 9-13" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="426" y="425" class="node-title">Focused work</text>
+  <text x="426" y="449" class="node-copy">Less overlap. More momentum.</text>
+
+  <rect x="660" y="390" width="260" height="90" rx="14" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+  <circle cx="704" cy="427" r="18" fill="#ffedd5"/>
+  <path d="M696 428h16M704 420v16" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="736" y="425" class="node-title">Reliable finish</text>
+  <text x="736" y="449" class="node-copy">Review, close out, move forward.</text>
+
+  <text x="480" y="484" text-anchor="middle" class="small">Coordinate only when parallel work is genuinely worth it.</text>
+</svg>

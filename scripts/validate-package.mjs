@@ -1,0 +1,60 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(import.meta.dirname, '..');
+const required = [
+  '.gitignore',
+  'LICENSE',
+  'README.md',
+  'README.zh-CN.md',
+  'README.ja.md',
+  'SKILL.md',
+  'THIRD_PARTY_NOTICES.md',
+  'assets/control-tower-benefits.svg',
+  'handoff/SKILL.md',
+  'references/thread-capabilities.md',
+  'scripts/install.sh',
+];
+const errors = [];
+
+for (const file of required) {
+  if (!fs.existsSync(path.join(root, file))) errors.push(`Missing required file: ${file}`);
+}
+
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const skill = read('SKILL.md');
+const handoff = read('handoff/SKILL.md');
+const english = read('README.md');
+const translations = ['README.md', 'README.zh-CN.md', 'README.ja.md'];
+const languageNav = '[English](README.md) | [中文](README.zh-CN.md) | [日本語](README.ja.md)';
+
+if (!/^---\nname: codex-control-tower\n/m.test(skill)) errors.push('SKILL.md has invalid name metadata.');
+if (!/^---\nname: handoff\n/m.test(handoff)) errors.push('handoff/SKILL.md has invalid name metadata.');
+if (/(argument-hint|disable-model-invocation)/.test(handoff)) errors.push('handoff contains unsupported Codex front matter.');
+if (!english.includes('MIT License') || !english.includes('Matt Pocock')) errors.push('README is missing license or attribution text.');
+if (skill.includes('thread-control-tower') || skill.includes('codex-thread-control-tower')) errors.push('SKILL.md contains an obsolete identifier.');
+
+for (const file of translations) {
+  const content = read(file);
+  if (!content.includes(languageNav)) errors.push(`${file} is missing the language navigation.`);
+  if (!content.includes('1.0.0')) errors.push(`${file} is missing the current version.`);
+  if (!content.includes('https://github.com/Hiroshi7296/codex-control-tower')) errors.push(`${file} is missing the canonical repository URL.`);
+}
+
+const publishedTextFiles = [
+  'README.md', 'README.zh-CN.md', 'README.ja.md', 'SKILL.md', 'THIRD_PARTY_NOTICES.md',
+  'handoff/SKILL.md', 'references/thread-capabilities.md', 'CONTRIBUTING.md', 'SECURITY.md',
+];
+for (const file of publishedTextFiles) {
+  if (fs.existsSync(path.join(root, file)) && /\/Users\/|\/private\/tmp\//.test(read(file))) {
+    errors.push(`${file} contains a machine-specific path.`);
+  }
+}
+
+if (errors.length) {
+  console.error('Package validation failed:');
+  for (const error of errors) console.error(`- ${error}`);
+  process.exit(1);
+}
+
+console.log('Package validation passed.');

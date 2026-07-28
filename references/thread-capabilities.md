@@ -1,6 +1,6 @@
 # Codex Desktop task-control capability map
 
-Observed in the current desktop runtime on 2026-07-28. Recheck the available tool list before using a capability; the runtime is authoritative.
+Compatibility reference for Codex Desktop task controls. Recheck the available tool list before using a capability; the active runtime is authoritative.
 
 | Need | Tool | Operational boundary |
 | --- | --- | --- |

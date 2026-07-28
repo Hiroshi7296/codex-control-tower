@@ -2,64 +2,73 @@
 
 [English](README.md) | [中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-`codex-control-tower` 是仅面向 Codex 的 skill：仅当并行确实能带来净提速时，协调多个独立任务。塔台负责所有权边界、任务生命周期、最终验收、集成与清理。
+> 让并行的 Codex 工作拥有清晰计划、清晰负责人和可靠收尾。
 
-当前版本：`1.0.0`。
+![Codex Control Tower 如何帮助你](assets/control-tower-benefits.svg)
 
-## 内容
+`codex-control-tower` 帮你把独立的 Codex Desktop 任务组织为一个平静、有目的的工作波次。它先判断并行是否真的值得，再让每个任务保持聚焦，并确保结果经过复核与清晰收尾。
 
-- [`SKILL.md`](SKILL.md)：可由模型调用的塔台 skill。
-- [`handoff/SKILL.md`](handoff/SKILL.md)：用于创建精简交接文档的显式调用 fallback；仅在本机没有 `handoff` 时安装。
-- [`references/thread-capabilities.md`](references/thread-capabilities.md)：启动任务波次前应复核的运行时能力边界。
+当前版本：`1.0.0` · [MIT License](LICENSE)
 
-## 安装
+## 为什么使用它
 
-将 `codex-control-tower` 安装到 Codex skills 根目录。安装本包附带的 `handoff` 前，先检查 `<skills-root>/handoff/SKILL.md` 是否存在：
+- **知道何时并行。** 不会因为有更多 agent 就把简单工作不必要地拆开。
+- **让每个任务清楚。** 每个任务只有一个结果、一位负责人和一个明确下一步。
+- **有把握地收尾。** 结果会被复核；需要修正时在原任务中完成；只有明确决策后才结束。
 
-```text
-<skills-root>/codex-control-tower/SKILL.md
-```
+## 适合你吗？
 
-若已有 `handoff`，保留现有版本，不复制、改名或覆盖。若不存在，再将本包的 [`handoff/SKILL.md`](handoff/SKILL.md) 安装为 `<skills-root>/handoff/SKILL.md`。塔台按已安装 skill 名称 `handoff` 解析依赖，因此最终只保留一个副本。
+| 适合使用的情况 | 更适合在一个会话中完成的情况 |
+| --- | --- |
+| 有两个或更多可同时推进的独立结果。 | 工作共享一个决策、一个文件范围，或需要频繁来回沟通。 |
+| 希望每个任务都有可见负责人和明确结局。 | 改动很小、很紧急，或直接完成更快。 |
+| 需要协调较长的工作，又不想丢失主线。 | 并行协调的成本高于节省的时间。 |
 
-### 可直接复制的提示词
+## 快速开始
 
-将以下内容粘贴给 Codex agent：
+把以下内容交给 Codex：
 
 ```text
 请从 https://github.com/Hiroshi7296/codex-control-tower 安装 codex-control-tower 到我的 Codex skills 目录。先检查该目录是否已经存在 handoff/SKILL.md：若存在，保留现有 handoff，不要重复安装、覆盖或改名；若不存在，再安装仓库内附带的 handoff。最后验证 codex-control-tower 与 handoff 各只有一个可用副本，并报告实际安装路径与验证结果。
 ```
 
-### 工作方式
+<details>
+<summary>手动安装</summary>
 
-塔台先判断至少两个有意义、具有独立所有权的工作切片能否产生净提速；若不能，则保持串行。对获准的任务波次，它会在临时账本中记录所有权、依赖、验证、生命周期，以及唯一的浏览器或共享副作用负责人。
+```bash
+git clone https://github.com/Hiroshi7296/codex-control-tower.git
+cd codex-control-tower
+./scripts/install.sh --skills-root "<你的 Codex skills 目录>"
+```
 
-仅当后续任务确实需要塔台对话中的非显然上下文时才使用 `handoff`。它输出精简、脱敏的临时文档；简单任务应记录 `initial prompt sufficient`。
+安装器绝不覆盖已有的 `handoff`；若已有 Control Tower，只有明确传入 `--force` 才会替换。
+</details>
 
-## 角色与模型预算
+## 一个工作波次如何推进
 
-| 角色 | 默认模型与 effort | 职责 |
-| --- | --- | --- |
-| 主会话 / 塔台 | `gpt-5.6-sol` / `high` | 并行决策、所有权图、共享风险、验收、集成和最终沟通。 |
-| 执行会话 | `gpt-5.6-terra` / `medium` | 一个边界明确、独立拥有的结果，并进行聚焦验证。 |
-| 复杂执行会话 | `gpt-5.6-terra` / `high` | 仅用于真实跨模块问题、困难诊断或定向返工。 |
+1. **判断**：先确认并行确实会带来帮助。
+2. **引导**：为每个任务给出聚焦结果和明确负责人。
+3. **完成**：复核结果、在原任务中处理修正，然后有把握地结束这次工作。
 
-执行会话默认不要使用 `xhigh` 或更高 effort。对边界明确的切片，这可能重复塔台已负责的调查和验证，拉长并行波次尾部、降低预期提速。发现共享风险或范围扩大时，应升级给塔台，而不是自动提高 effort。
+可查看 [三个简短示例](examples/)：一次批准并行、一次保持串行，以及一次聚焦返工。
 
-## 兼容性与限制
+## 负责任地工作
 
-- 本包面向 Codex Desktop 的任务控制能力；运行时工具列表才是最终事实。
-- handoff 不能向已完成的历史回合插入消息。
-- Codex 没有公开的任务删除或可靠强制关闭能力。
-- `handoff_thread` 会迁移任务并中断运行任务，不是通用文件迁移。
-- 跨主机没有共享的本地账本，塔台任务仍是权威来源。
+- 面向 Codex Desktop 任务协作，可跨项目使用。
+- 行动前检查当前 Codex 环境实际提供的能力。
+- 自动协作不可用时，会明确说明，而不是假装创建或监控任务。
+- 仅在后续任务真正需要前文上下文时使用 `handoff`，并保持内容简洁、脱敏。
 
-## 第三方致谢
+## 贡献
 
-本包的 [`handoff`](handoff/SKILL.md) 基于 Matt Pocock 在 [mattpocock/skills](https://github.com/mattpocock/skills) 中的 [handoff skill](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) 改编。
+英文 README 是规范源。修改面向用户的语言时，请同步维护中文和日文版本，并运行：
 
-感谢 [Matt Pocock](https://github.com/mattpocock) 提供原始的紧凑交接设计。上游采用 MIT License，其必要 notice 保存在 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)；本包仅为 Codex 兼容性调整了 front matter。
+```bash
+node scripts/validate-package.mjs
+```
 
-## 许可证
+完整规则见 [CONTRIBUTING.md](CONTRIBUTING.md)，私密漏洞报告见 [SECURITY.md](SECURITY.md)。
 
-`codex-control-tower` 采用 [MIT License](LICENSE) 发布；附带的 `handoff` 改编版本也受 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 中的上游 MIT notice 约束。
+## 致谢
+
+可选附带的 [`handoff`](handoff/SKILL.md) 基于 Matt Pocock 在 [mattpocock/skills](https://github.com/mattpocock/skills) 中的 [handoff skill](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) 改编。感谢 [Matt Pocock](https://github.com/mattpocock) 提供原始的紧凑交接设计；其 MIT notice 保存在 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

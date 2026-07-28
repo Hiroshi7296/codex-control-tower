@@ -1,0 +1,17 @@
+name: Feature request
+description: Propose a focused improvement to the user experience.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What user problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed outcome
+      description: Describe the smallest useful improvement, not a broad framework.
+    validations:
+      required: true

@@ -1,0 +1,18 @@
+name: Bug report
+description: Report a reproducible problem with the skill or its documentation.
+labels: [bug]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened?
+      description: Describe the expected and actual user outcome. Do not include secrets or private project data.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Minimal context
+      description: Share only the relevant Codex surface, skill version, and safe reproduction steps.
+    validations:
+      required: true

@@ -2,64 +2,73 @@
 
 [English](README.md) | [中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-`codex-control-tower` は、並列化が実際に正味の速度向上をもたらす場合だけ独立タスクを調整する、Codex 専用の skill です。タワーは所有権境界、タスクのライフサイクル、最終受入、統合、クリーンアップを担当します。
+> 並列の Codex 作業に、明確な計画、明確な担当、確かな完了を。
 
-現在のリリース：`1.0.0`。
+![Codex Control Tower が提供する価値](assets/control-tower-benefits.svg)
 
-## 内容
+`codex-control-tower` は、独立した Codex Desktop タスクを落ち着いた目的志向の wave として進めるための skill です。並列化に本当に価値があるかを判断し、各タスクを集中させ、結果がレビューされ明確に完了することを支えます。
 
-- [`SKILL.md`](SKILL.md)：モデル呼び出し可能なタワー skill。
-- [`handoff/SKILL.md`](handoff/SKILL.md)：簡潔な引き継ぎ文書を作る明示呼び出し用 fallback。`handoff` がない場合だけ導入します。
-- [`references/thread-capabilities.md`](references/thread-capabilities.md)：タスク wave の開始前に再確認するランタイム機能の境界。
+現在のリリース：`1.0.0` · [MIT License](LICENSE)
 
-## インストール
+## 使う理由
 
-`codex-control-tower` を Codex skills ルートに導入します。付属の `handoff` fallback を導入する前に、`<skills-root>/handoff/SKILL.md` がすでに存在するか確認してください。
+- **並列化するべき時が分かる。** agent が増えたからという理由だけで、単純な作業を不必要に分割しません。
+- **各タスクが明確になる。** 各タスクには一つの成果、一人の担当、一つの次の行動があります。
+- **安心して完了できる。** 結果をレビューし、必要な修正は元のタスクで行い、明確な判断の後に wave を閉じます。
 
-```text
-<skills-root>/codex-control-tower/SKILL.md
-```
+## 向いている場面
 
-すでに `handoff` がある場合は、そのまま保持し、コピー、リネーム、上書きをしません。存在しない場合だけ、このパッケージの [`handoff/SKILL.md`](handoff/SKILL.md) を `<skills-root>/handoff/SKILL.md` として導入します。タワーはインストール済み skill 名 `handoff` で依存関係を解決するため、最終的に必要なのは一つのコピーだけです。
+| 使う場面 | 一つの会話で進める場面 |
+| --- | --- |
+| 同時に進められる独立した成果が二つ以上ある。 | 一つの判断や同じ作業領域を共有し、頻繁な往復が必要。 |
+| タスクごとに見える担当と明確な完了を持ちたい。 | 変更が小さい、緊急、または直接終える方が速い。 |
+| 主線を失わずに長めの作業を調整したい。 | 並列調整のコストが得られる時間を上回る。 |
 
-### コピーして使えるプロンプト
+## はじめ方
 
-次を Codex agent に貼り付けてください。
+次を Codex に渡してください。
 
 ```text
 https://github.com/Hiroshi7296/codex-control-tower から codex-control-tower を私の Codex skills ディレクトリへインストールしてください。まず handoff/SKILL.md がすでに存在するか確認し、存在する場合は既存の handoff を保持して、重複インストール、上書き、リネームをしないでください。存在しない場合だけ、リポジトリに含まれる handoff をインストールしてください。最後に codex-control-tower と handoff がそれぞれ一つだけ利用可能であることを確認し、インストール先のパスと検証結果を報告してください。
 ```
 
-### 動作
+<details>
+<summary>手動インストール</summary>
 
-タワーは、意味のある独立所有の作業スライスが少なくとも二つあり、正味の速度向上が見込めるかを確認します。条件を満たさない場合は直列で進めます。承認された wave では、所有権、依存関係、検証、ライフサイクル、そして唯一のブラウザまたは共有副作用の担当者を一時的なコントローラー台帳に記録します。
+```bash
+git clone https://github.com/Hiroshi7296/codex-control-tower.git
+cd codex-control-tower
+./scripts/install.sh --skills-root "<あなたの Codex skills ディレクトリ>"
+```
 
-`handoff` は、後続タスクがコントローラー会話内の自明でないコンテキストを必要とする場合だけ使用します。出力は簡潔で機密を伏せた一時文書です。単純なタスクでは `initial prompt sufficient` を記録してください。
+インストーラーは既存の `handoff` を上書きしません。既存の Control Tower を置き換えるには、明示的に `--force` を渡す必要があります。
+</details>
 
-## 役割とモデル予算
+## wave の進め方
 
-| 役割 | デフォルトのモデルと effort | 責任 |
-| --- | --- | --- |
-| コントローラー / タワー | `gpt-5.6-sol` / `high` | 並列化の判断、所有権マップ、共有リスク、受入、統合、最終連絡。 |
-| 実行タスク | `gpt-5.6-terra` / `medium` | 境界が明確で独立所有の成果一つと、焦点を絞った検証。 |
-| 複雑な実行タスク | `gpt-5.6-terra` / `high` | 実際のクロスモジュール課題、難しい診断、または限定的な手直しの場合のみ。 |
+1. **判断する**：並列作業が本当に役立つことを確認します。
+2. **導く**：各タスクに焦点を絞った成果と明確な担当を与えます。
+3. **完了する**：結果をレビューし、修正を元のタスクで扱い、安心して wave を閉じます。
 
-実行タスクに `xhigh` 以上の effort をデフォルトで設定しないでください。境界の明確なスライスでは、タワーがすでに担う調査と検証を繰り返し、並列 wave の末尾を長くして期待される速度向上を失う場合があります。共有リスクやスコープ拡大を発見したら、effort を自動的に上げるのではなくタワーへエスカレーションしてください。
+[三つの短い例](examples/) で、承認された wave、直列を選ぶ判断、焦点を絞った手直しを確認できます。
 
-## 互換性と制限
+## 責任ある動作
 
-- このパッケージは Codex Desktop のタスク制御を対象にします。実行時のツール一覧が最終的な事実です。
-- handoff は完了済みの履歴ターンにメッセージを挿入できません。
-- Codex には公開されたタスク削除または信頼できる強制終了 API はありません。
-- `handoff_thread` はタスクを移動し、実行中のタスクを中断します。汎用的なファイル移行ではありません。
-- ホスト間で共有されるローカル台帳はありません。コントローラーのタスクが正本です。
+- Codex Desktop のタスク調整向けであり、プロジェクトをまたいで利用できます。
+- 行動前に、現在の Codex 環境で実際に使える機能を確認します。
+- 自動調整が使えない場合、タスクを作成・監視したふりをせず、明確に伝えます。
+- `handoff` は後続タスクが前の文脈を本当に必要とする時だけ使い、内容を簡潔かつ安全に保ちます。
 
-## サードパーティーの帰属
+## コントリビューション
 
-付属の [`handoff`](handoff/SKILL.md) は、Matt Pocock の [mattpocock/skills](https://github.com/mattpocock/skills) にある [handoff skill](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) をもとに改変しています。
+英語 README が正本です。ユーザー向けの文章を変える場合は、中国語と日本語も更新し、次を実行してください。
 
-元のコンパクトな引き継ぎ設計を提供した [Matt Pocock](https://github.com/mattpocock) に感謝します。上流は MIT License であり、必要な notice は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) に保存されています。このパッケージでは Codex 互換性のため front matter のみ調整しています。
+```bash
+node scripts/validate-package.mjs
+```
 
-## ライセンス
+詳しくは [CONTRIBUTING.md](CONTRIBUTING.md)、非公開の脆弱性報告は [SECURITY.md](SECURITY.md) を参照してください。
 
-`codex-control-tower` は [MIT License](LICENSE) のもとで公開されています。付属の `handoff` 改変版も [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) に記載された上流の MIT notice の対象です。
+## 帰属
+
+任意で同梱される [`handoff`](handoff/SKILL.md) は、Matt Pocock による [mattpocock/skills](https://github.com/mattpocock/skills) の [handoff skill](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) をもとに改変しています。元のコンパクトな引き継ぎ設計を提供した [Matt Pocock](https://github.com/mattpocock) に感謝します。MIT notice は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) に保存されています。

@@ -1,6 +1,6 @@
 ---
 name: codex-control-tower
-description: Coordinate independent Codex tasks only when parallelism has a clear efficiency gain. Use when the user asks to start parallel tasks, 开启并行任务, 多会话协作, manage a task wave, monitor tasks, or close a task lifecycle.
+description: Coordinate independent Codex Desktop tasks only when parallelism has a clear efficiency gain. Use when the user asks to start parallel tasks, 开启并行任务, 多会话协作, manage a task wave, monitor tasks, or close a task lifecycle.
 metadata:
   version: 1.0.0
 ---
@@ -44,13 +44,13 @@ Use model capacity according to ownership, not as a blanket quality setting:
 - **Execution task:** default to `gpt-5.6-terra` with `medium` effort. Use `high` only when the bounded slice has genuine cross-module reasoning, a difficult diagnosis, or a focused rework request that needs it.
 - **Do not assign `xhigh` or higher effort to an ordinary execution slice by default.** More deliberation does not improve a bounded task automatically; it can repeat discovery and verification already owned by the controller, increase tail latency, and erase the expected parallel gain.
 
-Escalate a task to the controller rather than increasing its effort when it discovers a shared ownership conflict, an unresolved product decision, a permission/data-loss/deployment risk, or proof that would broaden its assigned boundary. Record the chosen model and effort in the task map or ledger `Mode` field.
+If a recommended model or effort is unavailable, preserve the role split rather than treating a larger effort setting as a substitute. Escalate a task to the controller rather than increasing its effort when it discovers a shared ownership conflict, an unresolved product decision, a permission/data-loss/deployment risk, or proof that would broaden its assigned boundary. Record the chosen model and effort in the task map or ledger `Mode` field.
 
 Completion: every dispatched writing task has a role-appropriate model/effort budget and a clear escalation condition.
 
 ## Verify capabilities and resolve the ledger root
 
-1. Inspect the current task-control tools. Prefer the tools in [thread-capabilities.md](references/thread-capabilities.md); a tool absent from this turn is unavailable.
+1. Inspect the current task-control tools. Prefer the tools in [thread-capabilities.md](references/thread-capabilities.md); a tool absent from this turn is unavailable. If the required task lifecycle controls are unavailable, state that automatic orchestration is unsupported in this environment, do not simulate task creation or monitoring, and offer only a serial plan or a manual checklist.
 2. For repository work, call `codex_app__list_projects`. Use a worktree for each concurrent writing task unless the user explicitly asks for a shared checkout.
 3. Resolve the ledger root once, in this order:
    1. `CODEX_THREAD_LEDGER_ROOT`, when it is set to an absolute host-local directory.

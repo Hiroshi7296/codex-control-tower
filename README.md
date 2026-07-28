@@ -2,64 +2,73 @@
 
 [English](README.md) | [中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-`codex-control-tower` is a Codex-only skill for coordinating independent tasks when parallel work produces a real net speedup. It keeps the controller responsible for ownership boundaries, task lifecycle, final acceptance, integration, and cleanup.
+> Give parallel Codex work a clear plan, clear owners, and a reliable finish.
 
-Current release: `1.0.0`.
+![How Codex Control Tower helps](assets/control-tower-benefits.svg)
 
-## Contents
+`codex-control-tower` helps you guide independent Codex Desktop tasks as one calm, purposeful wave. It decides when parallel work is genuinely worthwhile, keeps each task focused, and makes sure the result is reviewed and closed out.
 
-- [`SKILL.md`](SKILL.md) — the model-invoked controller skill.
-- [`handoff/SKILL.md`](handoff/SKILL.md) — an explicitly invoked fallback skill for compact handoff documents; install it only when `handoff` is absent.
-- [`references/thread-capabilities.md`](references/thread-capabilities.md) — runtime capability boundaries to recheck before operating a task wave.
+Current release: `1.0.0` · [MIT License](LICENSE)
 
-## Install
+## Why people use it
 
-Install `codex-control-tower` into the Codex skills root. Before installing the bundled `handoff` fallback, check whether `<skills-root>/handoff/SKILL.md` already exists:
+- **Know when to parallelize.** It keeps simple work simple instead of splitting work just because more agents are available.
+- **Keep every task clear.** Each task receives one outcome, one owner, and one next step.
+- **Finish with confidence.** Work is reviewed, corrected when needed, and closed out only after a clear decision.
 
-```text
-<skills-root>/codex-control-tower/SKILL.md
-```
+## Is it for you?
 
-If `handoff` already exists, preserve it and do not copy, rename, or overwrite it. If it is absent, install this package's [`handoff/SKILL.md`](handoff/SKILL.md) as `<skills-root>/handoff/SKILL.md`. The controller resolves the dependency by the installed skill name `handoff`, so either path supplies one copy only.
+| Use it when | Keep work in one conversation when |
+| --- | --- |
+| You have two or more independent outcomes that can move forward at the same time. | The work shares one decision, one file area, or needs frequent back-and-forth. |
+| You want a visible owner and a clear finish for each task. | The change is small, urgent, or faster to complete directly. |
+| You need to coordinate a longer piece of work without losing the thread. | Parallel coordination would cost more time than it saves. |
 
-### Copy-and-paste prompt
+## Get started
 
-Paste the following into a Codex agent:
+Ask Codex:
 
 ```text
 Install codex-control-tower from https://github.com/Hiroshi7296/codex-control-tower into my Codex skills directory. First check whether handoff/SKILL.md already exists there: if it does, preserve the existing handoff and do not install, overwrite, or rename another copy; if it does not, install the bundled handoff. Finally, verify that codex-control-tower and handoff each have exactly one usable copy, and report the installed paths and verification result.
 ```
 
-### Behavior
+<details>
+<summary>Manual installation</summary>
 
-The controller checks whether at least two meaningful, independently owned work slices produce a net speedup. When the condition fails, it keeps the work serial. For an approved wave it records ownership, dependencies, verification, lifecycle state, and the sole browser or shared-side-effect owner in a temporary controller ledger.
+```bash
+git clone https://github.com/Hiroshi7296/codex-control-tower.git
+cd codex-control-tower
+./scripts/install.sh --skills-root "<your Codex skills directory>"
+```
 
-Use `handoff` only when a later task needs non-obvious context from the controller conversation. Its output is a compact, redacted temporary document; simple tasks should instead record `initial prompt sufficient`.
+The installer never replaces an existing `handoff`. It also refuses to replace an existing Control Tower installation unless you explicitly pass `--force`.
+</details>
 
-## Roles and model budget
+## What a wave feels like
 
-| Role | Default model and effort | Responsibility |
-| --- | --- | --- |
-| Controller / tower | `gpt-5.6-sol` / `high` | Parallelism decision, ownership map, shared-risk handling, acceptance, integration, and final communication. |
-| Execution task | `gpt-5.6-terra` / `medium` | One bounded, independently owned outcome with focused proof. |
-| Complex execution task | `gpt-5.6-terra` / `high` | Use only for a real cross-module problem, difficult diagnosis, or targeted rework. |
+1. **Decide** — Confirm that parallel work will genuinely help.
+2. **Direct** — Give each task a focused outcome and a clear owner.
+3. **Finish** — Review the result, handle any correction in place, then close the wave with confidence.
 
-Do not default an execution task to `xhigh` or greater effort. For a bounded slice, it can re-run discovery and verification that the tower already owns, lengthen the tail of a parallel wave, and reduce the expected speedup. Escalate shared-risk or scope-expansion findings back to the tower instead of raising effort automatically.
+See [three short examples](examples/) for an approved wave, a decision to stay serial, and a focused rework loop.
 
-## Compatibility and limits
+## Works responsibly
 
-- This package targets Codex Desktop task controls. Recheck the active tool list because the runtime is authoritative.
-- A handoff cannot insert a message into a completed historical turn.
-- Codex exposes no public task deletion or reliable force-close operation.
-- `handoff_thread` relocates a task and interrupts a running one; it is not general file migration.
-- Cross-host work has no shared local ledger. The controller task remains authoritative.
+- Designed for Codex Desktop task coordination and portable across projects.
+- Checks the capabilities available in the current Codex environment before acting.
+- If automatic coordination is unavailable, it says so clearly instead of pretending to create or monitor tasks.
+- `handoff` is used only when a later task truly needs earlier context; it keeps the handoff concise and redacted.
 
-## Third-party attribution
+## For contributors
 
-The bundled [`handoff`](handoff/SKILL.md) skill is adapted from Matt Pocock's [handoff skill](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) in [mattpocock/skills](https://github.com/mattpocock/skills).
+English is the canonical README. Please keep the Chinese and Japanese versions aligned when user-facing language changes, and run:
 
-Thank you to [Matt Pocock](https://github.com/mattpocock) for the original compact-handoff design. The upstream source is licensed under the MIT License; its required notice is preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The Codex front matter is adapted for Codex compatibility.
+```bash
+node scripts/validate-package.mjs
+```
 
-## License
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the full contribution guide and [SECURITY.md](SECURITY.md) for private vulnerability reporting.
 
-`codex-control-tower` is released under the [MIT License](LICENSE). The bundled `handoff` adaptation is also covered by the upstream MIT notice in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+## Attribution
+
+The optional bundled [`handoff`](handoff/SKILL.md) is adapted from Matt Pocock's [handoff skill](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) in [mattpocock/skills](https://github.com/mattpocock/skills). Thank you to [Matt Pocock](https://github.com/mattpocock) for the original compact-handoff design. Its MIT notice is preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
