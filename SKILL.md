@@ -1,0 +1,153 @@
+---
+name: codex-control-tower
+description: Coordinate independent Codex tasks only when parallelism has a clear efficiency gain. Use when the user asks to start parallel tasks, 开启并行任务, 多会话协作, manage a task wave, monitor tasks, or close a task lifecycle.
+metadata:
+  version: 1.0.0
+---
+
+# Codex Control Tower
+
+Use independent Codex tasks for **context isolation with a net speedup**. The controller is the tower: it decides whether to split, owns the dependency/ownership map, reviews results, directs rework, integrates accepted work, and reclaims task resources. An execution task owns one bounded slice only.
+
+## Efficiency gate — mandatory before dispatch
+
+Do not create tasks merely because the user asks for parallelism. First determine whether separate tasks will finish the outcome sooner and more safely than one focused task.
+
+Parallelism is justified only when all of these are true:
+
+1. At least two meaningful slices can proceed independently for a useful interval.
+2. Each slice has a bounded outcome and an exclusive write/system boundary.
+3. Dependencies, integration, communication, and review cost are smaller than the elapsed time saved.
+4. Shared-state risk is controlled: no two tasks own the same file, route shell, migration, deployment, user session, browser, or external side effect.
+
+If any condition fails, tell the user briefly why parallelism would reduce efficiency, keep the work serial in the controller, and do not create a ledger or worker task. A request for parallelism is a request to evaluate and use the faster path, not permission to force a split.
+
+Completion: either the controller states the concrete expected gain and passes every condition, or it tells the user why it will proceed serially.
+
+## Map the wave
+
+Before opening a task, create a controller-owned task map with every proposed slice:
+
+| Task | Outcome | Exclusive files/systems | Dependency | Verification | Browser / side-effect owner |
+| --- | --- | --- | --- | --- | --- |
+| `<task-id>` | `<measurable result>` | `<explicit boundary>` | `<accepted prerequisite>` | `<focused proof>` | `<controller / isolated fixture>` |
+
+Keep coupled edits, hot files, migrations, deploys, user/product decisions, integration, and final acceptance in the controller. Browser control and authenticated/shared-data actions have one explicit owner; default them to the controller. A task without an exclusive boundary remains serial or is merged into its owner task.
+
+Completion: every dispatched task has a non-overlapping ownership boundary, a dependency status, and one controller-designated browser/side-effect owner.
+
+## Model roles and effort budget
+
+Use model capacity according to ownership, not as a blanket quality setting:
+
+- **Controller / tower:** default to `gpt-5.6-sol` with `high` effort. The controller owns the efficiency gate, task-map design, shared-risk decisions, acceptance, integration, and final user communication.
+- **Execution task:** default to `gpt-5.6-terra` with `medium` effort. Use `high` only when the bounded slice has genuine cross-module reasoning, a difficult diagnosis, or a focused rework request that needs it.
+- **Do not assign `xhigh` or higher effort to an ordinary execution slice by default.** More deliberation does not improve a bounded task automatically; it can repeat discovery and verification already owned by the controller, increase tail latency, and erase the expected parallel gain.
+
+Escalate a task to the controller rather than increasing its effort when it discovers a shared ownership conflict, an unresolved product decision, a permission/data-loss/deployment risk, or proof that would broaden its assigned boundary. Record the chosen model and effort in the task map or ledger `Mode` field.
+
+Completion: every dispatched writing task has a role-appropriate model/effort budget and a clear escalation condition.
+
+## Verify capabilities and resolve the ledger root
+
+1. Inspect the current task-control tools. Prefer the tools in [thread-capabilities.md](references/thread-capabilities.md); a tool absent from this turn is unavailable.
+2. For repository work, call `codex_app__list_projects`. Use a worktree for each concurrent writing task unless the user explicitly asks for a shared checkout.
+3. Resolve the ledger root once, in this order:
+   1. `CODEX_THREAD_LEDGER_ROOT`, when it is set to an absolute host-local directory.
+   2. For a Git project, resolve `git rev-parse --git-common-dir` to an absolute path, then append `codex-control-tower/ledgers`. This is shared by that repository's local worktrees and stays outside the worktree and Git history.
+   3. The operating system temporary directory, followed by `codex-control-tower/ledgers`, for projectless work or when Git common-dir cannot be resolved.
+4. Create one temporary ledger at `<ledger-root>/<wave-id>/ledger.md`, where `<wave-id>` is `YYYYMMDD-short-topic`. Never default to `<project>/.codex/`: separate worktrees need not share that directory.
+
+Use this ledger structure:
+
+```md
+# Codex task wave: <wave-id>
+
+Controller: <task id/title>
+Goal: <one sentence>
+Expected parallel gain: <what overlaps and why it saves time>
+Ledger storage: <env override | git common-dir | os temp>
+Stop condition: <one sentence>
+Created: <ISO timestamp>
+
+| Task | Task ID | Host | Mode | Scope / exclusive files | Depends on | State | Evidence / next action |
+| --- | --- | --- | --- | --- | --- | --- |
+| <task-id> | pending | local | read-only / worktree-write | <bounded scope> | none | planned | <dispatch condition> |
+
+## Controller decisions / conflicts
+
+- <timestamp> — <decision; affected task ids>
+
+## Reclaim queue
+
+- [ ] integrate or record no-integration acceptance
+- [ ] archive task after final disposition
+- [ ] remove clean worktree / branch when applicable
+- [ ] delete this ledger after final summary
+```
+
+The ledger is a short-lived controller index, not a second owner plan. Tasks may read it but never change task state, dependencies, or another task's row. A Git common-dir ledger is shared only by worktrees on the same host; for cross-host work, the controller's task record is authoritative and messages carry only the minimum delta.
+
+Completion: the ledger shows the expected gain, one row per open task, and no duplicated requirements.
+
+## Prepare a contextual handoff when it earns its cost
+
+Before dispatch, decide whether a slice depends on non-obvious decisions, constraints, evidence, or unresolved questions already present in the controller conversation. If so, invoke the installed `handoff` skill with that task's intended focus. This package includes a fallback copy at [handoff/SKILL.md](handoff/SKILL.md), but installation must preserve an existing `handoff` skill rather than duplicate or overwrite it. It creates a compact redacted handoff document in the OS temporary directory; record its path in the task row's `Evidence / next action` cell.
+
+Do not create a handoff document for a simple task whose complete context fits in the initial prompt. A handoff is a selective context bridge, not a transcript or a second ledger. It must reference existing plans, diffs, issues, and evidence rather than duplicate them.
+
+Completion: each dispatched task has either a task-specific handoff path or an explicit `initial prompt sufficient` decision.
+
+## Dispatch
+
+For each unblocked row, use `codex_app__create_thread`.
+
+- Use `target.type: "project"` and `target.environment.type: "worktree"` for concurrent repository writes; use `projectless` for an isolated non-repository investigation.
+- A `clientThreadId` means setup is still in progress. Do not monitor or message it until a ready `threadId` is returned.
+- Set the title immediately: `<wave-id> / <task-id> — <short purpose>`.
+
+Every initial prompt must include:
+
+```text
+ROLE: execution task for <wave-id>/<task-id>
+GOAL: <one measurable outcome>
+SCOPE: <allowed files/systems>; excluded: <explicit exclusions>
+OWNERSHIP: exclusive owner of <files/systems>; do not edit hot/shared owners
+DEPENDENCIES: <accepted prerequisites and base state>
+BROWSER / SIDE EFFECTS: <not allowed | isolated fixture only | explicit owner>
+CONTEXT PACK: <handoff path and one-line purpose | initial prompt sufficient>
+VERIFY: <one or two focused checks>
+HANDOFF: Stop at ready-for-review with status, files, checks, gaps, and exact SHA/worktree if applicable. Do not merge, push, deploy, run shared-browser acceptance, or broaden scope. Wait for controller review.
+LEDGER: Read-only reference at <path>, if reachable on this host.
+```
+
+Record ready task ID, host ID, mode, exact checkout/base state, and `running` in the ledger. Pin only the controller and tasks needing sustained user visibility.
+
+Completion: all dispatched tasks have a ready task ID, explicit ownership, and a ledger state of `running`.
+
+## Pull progress without importing noise
+
+1. Use `codex_app__wait_threads` for up to eight active tasks with current cursors. Use `timeoutMs: 0` for a snapshot; otherwise use a bounded wait. Retain returned cursors.
+2. On completion, attention, or a ledger conflict, use `codex_app__read_thread` only for that task with a small `turnLimit` and bounded output.
+3. Update the ledger with controller-verified facts only. Valid lifecycle states are: `planned → dispatching → running → ready-for-review → rework → ready-for-review → accepted → integrated → archived → reclaimed`; use `blocked` only with the exact decision needed.
+4. Use `codex_app__send_message_to_thread` only for a targeted clarification, one consolidated `R1` rework request, acceptance disposition, or stop request. It sends a new prompt; it cannot insert into historical turns.
+
+Completion: every task has a current cursor and one lifecycle state with an actionable next owner.
+
+## Review, rework, acceptance, and reclamation
+
+1. The controller reviews a `ready-for-review` task before acceptance: inspect the bounded diff/evidence and rerun the one check most likely to falsify the result.
+2. If the task needs correction, update its row to `rework` and send one complete `R1` to the same task. Keep its title, ledger row, worktree, and ownership; the task returns to `ready-for-review` only after focused proof. Do not create a replacement task for ordinary rework.
+3. Only the controller may mark `accepted`. Acceptance means the task result passed its promised proof; it does not yet mean the task is reclaimable.
+4. Integrate accepted code in the controller's authorized surface, or explicitly record `no-integration` for a read-only task. Mark `integrated` only after that boundary is complete.
+5. Send the final disposition, archive with `codex_app__set_thread_archived`, unpin if appropriate, and remove a clean worktree/branch only after integration/no-integration is recorded. Preserve dirty or unintegrated work and keep the task ledger row `blocked` or `rework`.
+
+Use `codex_app__fork_thread` only when completed history is valuable for a genuinely separate objective; forks exclude active unfinished turns. Use `codex_app__handoff_thread` only to relocate a task/Git state; it interrupts a running task and must be tracked with `codex_app__get_handoff_status`. There is no exposed force-close operation: ask a task to stop with a follow-up prompt; archiving is housekeeping, not cancellation.
+
+Completion: no task is archived or reclaimed before controller acceptance plus integration/no-integration disposition; every rework stays attached to its original task identity.
+
+## Close the wave
+
+After every row is `reclaimed` or has a recorded blocker, summarize to the user: the efficiency gain achieved, accepted outcomes, direct proof, rework history, blocked items, and cleanup. Delete only the resolved `<ledger-root>/<wave-id>/` directory after this summary is durable in the controller task.
+
+Completion: no live task lacks a disposition, no accepted task has premature cleanup, and the ledger is deleted or retained solely for a recorded blocker.
