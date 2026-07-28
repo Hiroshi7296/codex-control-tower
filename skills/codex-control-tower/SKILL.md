@@ -2,7 +2,7 @@
 name: codex-control-tower
 description: Coordinate independent Codex Desktop tasks only when parallelism has a clear efficiency gain. Use when the user asks to start parallel tasks, 开启并行任务, 多会话协作, manage a task wave, monitor tasks, or close a task lifecycle.
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Codex Control Tower
@@ -70,6 +70,15 @@ Ledger storage: <env override | git common-dir | os temp>
 Stop condition: <one sentence>
 Created: <ISO timestamp>
 
+## Context brief
+
+- Goal: <one sentence>
+- Stable facts: <up to 3 facts a task must not rediscover>
+- Decisions and constraints: <up to 3 confirmed choices/guards>
+- Non-goals: <what this wave must not broaden>
+- Acceptance: <what makes the wave complete>
+- Open question: <only if it blocks a task>
+
 | Task | Task ID | Host | Mode | Scope / exclusive files | Depends on | State | Evidence / next action |
 | --- | --- | --- | --- | --- | --- | --- |
 | <task-id> | pending | local | read-only / worktree-write | <bounded scope> | none | planned | <dispatch condition> |
@@ -77,6 +86,15 @@ Created: <ISO timestamp>
 ## Controller decisions / conflicts
 
 - <timestamp> — <decision; affected task ids>
+
+## Acceptance capsules
+
+### <task-id> — accepted <timestamp>
+
+- Change: <what was accepted>
+- Proof: <one direct check or evidence>
+- New stable fact: <only a fact later work must retain>
+- Next: <integration, follow-up, or none>
 
 ## Reclaim queue
 
@@ -86,13 +104,13 @@ Created: <ISO timestamp>
 - [ ] delete this ledger after final summary
 ```
 
-The ledger is a short-lived controller index, not a second owner plan. Tasks may read it but never change task state, dependencies, or another task's row. A Git common-dir ledger is shared only by worktrees on the same host; for cross-host work, the controller's task record is authoritative and messages carry only the minimum delta.
+The Context Brief is the compact source of truth for this wave. Keep every field short; update it only when a controller-verified decision or stable fact changes. The ledger is a short-lived controller index, not a second owner plan. Acceptance Capsules retain only what a later controller needs after a task is accepted; they are not task transcripts. Tasks may read the ledger but never change task state, the Context Brief, dependencies, or another task's row. A Git common-dir ledger is shared only by worktrees on the same host; for cross-host work, the controller's task record is authoritative and messages carry only the minimum delta.
 
 Completion: the ledger shows the expected gain, one row per open task, and no duplicated requirements.
 
 ## Prepare a contextual handoff when it earns its cost
 
-Before dispatch, decide whether a slice depends on non-obvious decisions, constraints, evidence, or unresolved questions already present in the controller conversation. If so, invoke the installed `handoff` skill with that task's intended focus. This package includes a fallback copy at [skills/handoff/SKILL.md](../handoff/SKILL.md), but installation must preserve an existing `handoff` skill rather than duplicate or overwrite it. It creates a compact redacted handoff document in the OS temporary directory; record its path in the task row's `Evidence / next action` cell.
+Before dispatch, decide whether a slice depends on non-obvious decisions, constraints, evidence, or unresolved questions already present in the controller conversation. If so, invoke the installed `handoff` skill with that task's intended focus. Start from the Context Brief and add only slice-specific context. This package includes a fallback copy at [skills/handoff/SKILL.md](../handoff/SKILL.md), but installation must preserve an existing `handoff` skill rather than duplicate or overwrite it. It creates a compact redacted handoff document in the OS temporary directory; record its path in the task row's `Evidence / next action` cell.
 
 Do not create a handoff document for a simple task whose complete context fits in the initial prompt. A handoff is a selective context bridge, not a transcript or a second ledger. It must reference existing plans, diffs, issues, and evidence rather than duplicate them.
 
@@ -116,6 +134,7 @@ OWNERSHIP: exclusive owner of <files/systems>; do not edit hot/shared owners
 DEPENDENCIES: <accepted prerequisites and base state>
 BROWSER / SIDE EFFECTS: <not allowed | isolated fixture only | explicit owner>
 CONTEXT PACK: <handoff path and one-line purpose | initial prompt sufficient>
+CONTEXT BRIEF: <the 2–6 bullets relevant to this task; do not paste the full ledger>
 VERIFY: <one or two focused checks>
 HANDOFF: Stop at ready-for-review with status, files, checks, gaps, and exact SHA/worktree if applicable. Do not merge, push, deploy, run shared-browser acceptance, or broaden scope. Wait for controller review.
 LEDGER: Read-only reference at <path>, if reachable on this host.
@@ -134,11 +153,19 @@ Completion: all dispatched tasks have a ready task ID, explicit ownership, and a
 
 Completion: every task has a current cursor and one lifecycle state with an actionable next owner.
 
+## Recover after compression or a controller change
+
+1. Locate the active ledger and read its Context Brief, open rows, Controller decisions / conflicts, and the newest Acceptance Capsules. Do not reconstruct project truth from full task transcripts.
+2. State a short recovery snapshot: stable facts, active tasks and their next owners, accepted changes not yet integrated, and exact unknowns. Mark any disagreement as `blocked`; do not guess.
+3. Resume monitoring, dispatch, or review only after the snapshot matches the current evidence. Give a task a fresh handoff only when its existing context pack is no longer sufficient.
+
+Completion: the controller can name the current goal, non-goals, accepted facts, open task states, and unresolved questions without reopening unrelated task history.
+
 ## Review, rework, acceptance, and reclamation
 
 1. The controller reviews a `ready-for-review` task before acceptance: inspect the bounded diff/evidence and rerun the one check most likely to falsify the result.
 2. If the task needs correction, update its row to `rework` and send one complete `R1` to the same task. Keep its title, ledger row, worktree, and ownership; the task returns to `ready-for-review` only after focused proof. Do not create a replacement task for ordinary rework.
-3. Only the controller may mark `accepted`. Acceptance means the task result passed its promised proof; it does not yet mean the task is reclaimable.
+3. Only the controller may mark `accepted`. Acceptance means the task result passed its promised proof; it does not yet mean the task is reclaimable. Immediately add one four-line Acceptance Capsule to the ledger; omit anything a later controller does not need.
 4. Integrate accepted code in the controller's authorized surface, or explicitly record `no-integration` for a read-only task. Mark `integrated` only after that boundary is complete.
 5. Send the final disposition, archive with `codex_app__set_thread_archived`, unpin if appropriate, and remove a clean worktree/branch only after integration/no-integration is recorded. Preserve dirty or unintegrated work and keep the task ledger row `blocked` or `rework`.
 
@@ -148,6 +175,6 @@ Completion: no task is archived or reclaimed before controller acceptance plus i
 
 ## Close the wave
 
-After every row is `reclaimed` or has a recorded blocker, summarize to the user: the efficiency gain achieved, accepted outcomes, direct proof, rework history, blocked items, and cleanup. Delete only the resolved `<ledger-root>/<wave-id>/` directory after this summary is durable in the controller task.
+After every row is `reclaimed` or has a recorded blocker, summarize to the user: the efficiency gain achieved, accepted outcomes, direct proof, rework history, blocked items, cleanup, and the small set of Acceptance Capsules worth carrying into the next wave. If the project has a canonical project record, copy only those carry-forward capsules there; otherwise keep them in the durable final summary. Delete only the resolved `<ledger-root>/<wave-id>/` directory after this summary is durable in the controller task.
 
 Completion: no live task lacks a disposition, no accepted task has premature cleanup, and the ledger is deleted or retained solely for a recorded blocker.
