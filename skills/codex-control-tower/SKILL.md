@@ -92,7 +92,7 @@ Completion: the ledger shows the expected gain, one row per open task, and no du
 
 ## Prepare a contextual handoff when it earns its cost
 
-Before dispatch, decide whether a slice depends on non-obvious decisions, constraints, evidence, or unresolved questions already present in the controller conversation. If so, invoke the installed `handoff` skill with that task's intended focus. This package includes a fallback copy at [handoff/SKILL.md](handoff/SKILL.md), but installation must preserve an existing `handoff` skill rather than duplicate or overwrite it. It creates a compact redacted handoff document in the OS temporary directory; record its path in the task row's `Evidence / next action` cell.
+Before dispatch, decide whether a slice depends on non-obvious decisions, constraints, evidence, or unresolved questions already present in the controller conversation. If so, invoke the installed `handoff` skill with that task's intended focus. This package includes a fallback copy at [skills/handoff/SKILL.md](../handoff/SKILL.md), but installation must preserve an existing `handoff` skill rather than duplicate or overwrite it. It creates a compact redacted handoff document in the OS temporary directory; record its path in the task row's `Evidence / next action` cell.
 
 Do not create a handoff document for a simple task whose complete context fits in the initial prompt. A handoff is a selective context bridge, not a transcript or a second ledger. It must reference existing plans, diffs, issues, and evidence rather than duplicate them.
 

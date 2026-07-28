@@ -2,7 +2,7 @@
 
 ## Matt Pocock `handoff` skill
 
-The bundled [`handoff`](handoff/SKILL.md) adaptation is derived from [`skills/productivity/handoff`](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) in [`mattpocock/skills`](https://github.com/mattpocock/skills), by Matt Pocock.
+The bundled [`handoff`](skills/handoff/SKILL.md) adaptation is derived from [`skills/productivity/handoff`](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) in [`mattpocock/skills`](https://github.com/mattpocock/skills), by Matt Pocock.
 
 Upstream license: MIT License, Copyright (c) 2026 Matt Pocock.
 

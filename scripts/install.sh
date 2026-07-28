@@ -3,7 +3,7 @@ set -eu
 
 usage() {
   printf '%s\n' "Usage: $0 --skills-root <directory> [--force]"
-  printf '%s\n' "Installs codex-control-tower and installs the bundled handoff only when handoff is absent."
+  printf '%s\n' "Installs skills/codex-control-tower and installs skills/handoff only when handoff is absent."
 }
 
 skills_root=''
@@ -55,17 +55,17 @@ if [ -e "$target_dir" ]; then
 fi
 
 mkdir -p "$target_dir"
-cp "$source_dir/SKILL.md" "$target_dir/SKILL.md"
-cp -R "$source_dir/references" "$target_dir/references"
-if [ -d "$source_dir/assets" ]; then
-  cp -R "$source_dir/assets" "$target_dir/assets"
+cp "$source_dir/skills/codex-control-tower/SKILL.md" "$target_dir/SKILL.md"
+cp -R "$source_dir/skills/codex-control-tower/references" "$target_dir/references"
+if [ -d "$source_dir/skills/codex-control-tower/assets" ]; then
+  cp -R "$source_dir/skills/codex-control-tower/assets" "$target_dir/assets"
 fi
 
 if [ -e "$handoff_dir/SKILL.md" ]; then
   printf '%s\n' "Preserved existing handoff at $handoff_dir"
 else
   mkdir -p "$handoff_dir"
-  cp "$source_dir/handoff/SKILL.md" "$handoff_dir/SKILL.md"
+  cp "$source_dir/skills/handoff/SKILL.md" "$handoff_dir/SKILL.md"
   printf '%s\n' "Installed bundled handoff at $handoff_dir"
 fi
 

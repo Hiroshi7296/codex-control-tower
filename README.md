@@ -4,7 +4,7 @@
 
 > Give parallel Codex work a clear plan, clear owners, and a reliable finish.
 
-![How Codex Control Tower helps](assets/control-tower-benefits.svg)
+![How Codex Control Tower helps](skills/codex-control-tower/assets/control-tower-benefits.svg)
 
 `codex-control-tower` helps you guide independent Codex Desktop tasks as one calm, purposeful wave. It decides when parallel work is genuinely worthwhile, keeps each task focused, and makes sure the result is reviewed and closed out.
 
@@ -29,7 +29,15 @@ Current release: `1.0.0` · [MIT License](LICENSE)
 Ask Codex:
 
 ```text
-Install codex-control-tower from https://github.com/Hiroshi7296/codex-control-tower into my Codex skills directory. First check whether handoff/SKILL.md already exists there: if it does, preserve the existing handoff and do not install, overwrite, or rename another copy; if it does not, install the bundled handoff. Finally, verify that codex-control-tower and handoff each have exactly one usable copy, and report the installed paths and verification result.
+Install the `skills/codex-control-tower` skill from https://github.com/Hiroshi7296/codex-control-tower into my Codex skills directory. This repository also bundles `skills/handoff` as an optional dependency: first check whether `<skills-root>/handoff/SKILL.md` already exists, preserve it if it does, and only install the bundled copy when it is absent. Finally, verify that `<skills-root>/codex-control-tower/SKILL.md` and `<skills-root>/handoff/SKILL.md` each have exactly one usable copy, and report the installed paths and verification result.
+```
+
+### Repository layout
+
+```text
+skills/
+  codex-control-tower/  # this product's skill
+  handoff/              # optional bundled dependency
 ```
 
 <details>
@@ -71,4 +79,4 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the full contribution guide and [SEC
 
 ## Attribution
 
-The optional bundled [`handoff`](handoff/SKILL.md) is adapted from Matt Pocock's [handoff skill](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) in [mattpocock/skills](https://github.com/mattpocock/skills). Thank you to [Matt Pocock](https://github.com/mattpocock) for the original compact-handoff design. Its MIT notice is preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The optional bundled [`handoff`](skills/handoff/SKILL.md) is adapted from Matt Pocock's [handoff skill](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) in [mattpocock/skills](https://github.com/mattpocock/skills). Thank you to [Matt Pocock](https://github.com/mattpocock) for the original compact-handoff design. Its MIT notice is preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

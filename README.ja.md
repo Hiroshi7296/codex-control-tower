@@ -4,7 +4,7 @@
 
 > 並列の Codex 作業に、明確な計画、明確な担当、確かな完了を。
 
-![Codex Control Tower が提供する価値](assets/control-tower-benefits.svg)
+![Codex Control Tower が提供する価値](skills/codex-control-tower/assets/control-tower-benefits.svg)
 
 `codex-control-tower` は、独立した Codex Desktop タスクを落ち着いた目的志向の wave として進めるための skill です。並列化に本当に価値があるかを判断し、各タスクを集中させ、結果がレビューされ明確に完了することを支えます。
 
@@ -29,7 +29,15 @@
 次を Codex に渡してください。
 
 ```text
-https://github.com/Hiroshi7296/codex-control-tower から codex-control-tower を私の Codex skills ディレクトリへインストールしてください。まず handoff/SKILL.md がすでに存在するか確認し、存在する場合は既存の handoff を保持して、重複インストール、上書き、リネームをしないでください。存在しない場合だけ、リポジトリに含まれる handoff をインストールしてください。最後に codex-control-tower と handoff がそれぞれ一つだけ利用可能であることを確認し、インストール先のパスと検証結果を報告してください。
+https://github.com/Hiroshi7296/codex-control-tower の `skills/codex-control-tower` を、私の Codex skills ディレクトリへインストールしてください。このリポジトリには任意依存の `skills/handoff` も含まれます。まず `<skills-root>/handoff/SKILL.md` が存在するか確認し、存在する場合は保持して重複インストール、上書き、リネームをしないでください。存在しない場合だけ同梱版をインストールしてください。最後に `<skills-root>/codex-control-tower/SKILL.md` と `<skills-root>/handoff/SKILL.md` がそれぞれ一つだけ利用可能であることを確認し、インストール先と検証結果を報告してください。
+```
+
+### リポジトリ構成
+
+```text
+skills/
+  codex-control-tower/  # この製品の主 skill
+  handoff/              # 任意の同梱依存
 ```
 
 <details>
@@ -71,4 +79,4 @@ node scripts/validate-package.mjs
 
 ## 帰属
 
-任意で同梱される [`handoff`](handoff/SKILL.md) は、Matt Pocock による [mattpocock/skills](https://github.com/mattpocock/skills) の [handoff skill](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) をもとに改変しています。元のコンパクトな引き継ぎ設計を提供した [Matt Pocock](https://github.com/mattpocock) に感謝します。MIT notice は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) に保存されています。
+任意で同梱される [`handoff`](skills/handoff/SKILL.md) は、Matt Pocock による [mattpocock/skills](https://github.com/mattpocock/skills) の [handoff skill](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) をもとに改変しています。元のコンパクトな引き継ぎ設計を提供した [Matt Pocock](https://github.com/mattpocock) に感謝します。MIT notice は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) に保存されています。

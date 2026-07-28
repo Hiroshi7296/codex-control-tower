@@ -4,7 +4,7 @@
 
 > 让并行的 Codex 工作拥有清晰计划、清晰负责人和可靠收尾。
 
-![Codex Control Tower 如何帮助你](assets/control-tower-benefits.svg)
+![Codex Control Tower 如何帮助你](skills/codex-control-tower/assets/control-tower-benefits.svg)
 
 `codex-control-tower` 帮你把独立的 Codex Desktop 任务组织为一个平静、有目的的工作波次。它先判断并行是否真的值得，再让每个任务保持聚焦，并确保结果经过复核与清晰收尾。
 
@@ -29,7 +29,15 @@
 把以下内容交给 Codex：
 
 ```text
-请从 https://github.com/Hiroshi7296/codex-control-tower 安装 codex-control-tower 到我的 Codex skills 目录。先检查该目录是否已经存在 handoff/SKILL.md：若存在，保留现有 handoff，不要重复安装、覆盖或改名；若不存在，再安装仓库内附带的 handoff。最后验证 codex-control-tower 与 handoff 各只有一个可用副本，并报告实际安装路径与验证结果。
+请从 https://github.com/Hiroshi7296/codex-control-tower 的 `skills/codex-control-tower` 安装主技能到我的 Codex skills 目录。仓库同时附带可选依赖 `skills/handoff`：先检查 `<skills-root>/handoff/SKILL.md` 是否已存在；若存在则保留，不重复安装、覆盖或改名；只有不存在时才安装仓库内附带的版本。最后验证 `<skills-root>/codex-control-tower/SKILL.md` 与 `<skills-root>/handoff/SKILL.md` 各只有一个可用副本，并报告实际安装路径与验证结果。
+```
+
+### 仓库结构
+
+```text
+skills/
+  codex-control-tower/  # 本产品的主技能
+  handoff/              # 可选的附带依赖
 ```
 
 <details>
@@ -71,4 +79,4 @@ node scripts/validate-package.mjs
 
 ## 致谢
 
-可选附带的 [`handoff`](handoff/SKILL.md) 基于 Matt Pocock 在 [mattpocock/skills](https://github.com/mattpocock/skills) 中的 [handoff skill](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) 改编。感谢 [Matt Pocock](https://github.com/mattpocock) 提供原始的紧凑交接设计；其 MIT notice 保存在 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+可选附带的 [`handoff`](skills/handoff/SKILL.md) 基于 Matt Pocock 在 [mattpocock/skills](https://github.com/mattpocock/skills) 中的 [handoff skill](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) 改编。感谢 [Matt Pocock](https://github.com/mattpocock) 提供原始的紧凑交接设计；其 MIT notice 保存在 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
