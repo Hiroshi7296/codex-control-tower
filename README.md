@@ -10,6 +10,14 @@
 
 Current release: `1.0.0` · [MIT License](LICENSE)
 
+## Why this exists
+
+As models become more capable, context and attention become the practical constraints. Long-running work can overload one conversation; frequent context compression can also lose earlier standards, decisions, and project knowledge.
+
+Codex Control Tower is a pragmatic bridge for that reality: one controller directs focused, independent tasks; it then reviews their outcomes, returns incomplete work for correction, and closes tasks only after acceptance. This keeps a larger project moving without asking one conversation to hold every detail at once.
+
+It is not a permanent answer. As models gain longer contexts without losing quality, this skill should become less necessary—and that would be progress. We hope that day arrives soon.
+
 ## Why people use it
 
 - **Know when to parallelize.** It keeps simple work simple instead of splitting work just because more agents are available.
