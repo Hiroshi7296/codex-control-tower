@@ -2,7 +2,7 @@
 name: codex-control-tower
 description: Coordinate independent Codex Desktop tasks only when parallelism has a clear efficiency gain. Use when the user asks to start parallel tasks, 开启并行任务, 多会话协作, 並列タスクを開始, 複数セッションで協業, タスク wave を管理, タスクを監視, manage a task wave, monitor tasks, or close a task lifecycle.
 metadata:
-  version: 1.2.0
+  version: 1.2.1
 ---
 
 # Codex Control Tower
@@ -43,7 +43,7 @@ Use compact, literal language in every task prompt, ledger entry, decision, and 
 - Write one observable claim per line: **subject → state/action → object**. Use exact paths, IDs, commits, checks, or URLs instead of narrative history.
 - Keep **Fact**, **Decision**, and **Question** separate. A Fact has an evidence pointer; a Decision names its owner and effect; a Question names the task it blocks.
 - Replace evaluative words such as “clean”, “ready”, or “better” with a completion test or observable result.
-- State one next owner, one next action, and one acceptance test. Use `none` only when a fixed field has no value.
+- State one next owner, one next action, and one acceptance test. Omit an optional field that carries no decision-relevant information; use `none` only for a required field with no value.
 - Preserve detail through pointers, not repetition. A referenced artifact is the detail; the transfer record states why the receiver needs it.
 
 Completion: every controller-written transfer can be acted on without resolving a pronoun, an undefined status, or an unbounded adjective.

@@ -8,7 +8,7 @@
 
 `codex-control-tower` 帮你把独立的 Codex Desktop 任务组织为一个平静、有目的的工作波次。它先判断并行是否真的值得，再让每个任务保持聚焦，并确保结果经过复核与清晰收尾。
 
-当前版本：`1.2.0` · [MIT License](LICENSE)
+当前版本：`1.2.1` · [MIT License](LICENSE)
 
 ## 为什么有这个项目
 
