@@ -1,6 +1,6 @@
 ---
 name: codex-control-tower
-description: Coordinate independent Codex Desktop tasks only when parallelism has a clear efficiency gain. Use when the user asks to start parallel tasks, 开启并行任务, 多会话协作, manage a task wave, monitor tasks, or close a task lifecycle.
+description: Coordinate independent Codex Desktop tasks only when parallelism has a clear efficiency gain. Use when the user asks to start parallel tasks, 开启并行任务, 多会话协作, 並列タスクを開始, 複数セッションで協業, タスク wave を管理, タスクを監視, manage a task wave, monitor tasks, or close a task lifecycle.
 metadata:
   version: 1.1.0
 ---
