@@ -8,7 +8,7 @@
 
 `codex-control-tower` helps you guide independent Codex Desktop tasks as one calm, purposeful wave. It decides when parallel work is genuinely worthwhile, keeps each task focused, and makes sure the result is reviewed and closed out.
 
-Current release: `1.2.1` · [MIT License](LICENSE)
+Current release: `1.3.0` · [MIT License](LICENSE)
 
 ## Why this exists
 
@@ -31,6 +31,7 @@ It is not a permanent answer. As models gain longer contexts without losing qual
 - **Know when to parallelize.** It keeps simple work simple instead of splitting work just because more agents are available.
 - **Keep every task clear.** Each task receives one outcome, one owner, and one next step.
 - **Finish with confidence.** Work is reviewed, corrected when needed, and closed out only after a clear decision.
+- **Turn findings into fixes.** Unless the user explicitly asks for a report, an investigation continues through a bounded remedy and proof—not just a diagnosis.
 
 ## Is it for you?
 

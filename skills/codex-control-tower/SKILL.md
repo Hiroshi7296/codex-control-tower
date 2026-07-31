@@ -2,7 +2,7 @@
 name: codex-control-tower
 description: Coordinate independent Codex Desktop tasks only when parallelism has a clear efficiency gain. Use when the user asks to start parallel tasks, 开启并行任务, 多会话协作, 並列タスクを開始, 複数セッションで協業, タスク wave を管理, タスクを監視, manage a task wave, monitor tasks, or close a task lifecycle.
 metadata:
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Codex Control Tower
@@ -28,13 +28,23 @@ Completion: either the controller states the concrete expected gain and passes e
 
 Before opening a task, create a controller-owned task map with every proposed slice:
 
-| Task | Outcome | Exclusive files/systems | Dependency | Verification | Browser / side-effect owner |
-| --- | --- | --- | --- | --- | --- |
-| `<task-id>` | `<measurable result>` | `<explicit boundary>` | `<accepted prerequisite>` | `<focused proof>` | `<controller / isolated fixture>` |
+| Task | Delivery | Outcome | Exclusive files/systems | Dependency | Verification | Browser / side-effect owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| `<task-id>` | `<diagnose-only | diagnose-and-fix | change | review>` | `<measurable result>` | `<explicit boundary>` | `<accepted prerequisite>` | `<focused proof>` | `<controller / isolated fixture>` |
 
 Keep coupled edits, hot files, migrations, deploys, user/product decisions, integration, and final acceptance in the controller. Browser control and authenticated/shared-data actions have one explicit owner; default them to the controller. A task without an exclusive boundary remains serial or is merged into its owner task.
 
 Completion: every dispatched task has a non-overlapping ownership boundary, a dependency status, and one controller-designated browser/side-effect owner.
+
+## Diagnosis delivery gate
+
+For a bug, incident, or “investigate a problem” request, choose delivery explicitly:
+
+- Use `diagnose-only` only when the user explicitly requests a root-cause report, recommendation, or investigation result.
+- Use `diagnose-and-fix` when the user asks to solve, fix, handle, or investigate a problem without limiting the request to a report. Cause evidence is an intermediate result; the task continues to a bounded remedy and its verification.
+- When a remedy crosses the task boundary or needs a product/shared-risk decision, keep the diagnostic task `blocked` or `running`; the tower creates one linked remedy task with the diagnosis as its dependency. Do not accept or archive the diagnosis as a delivered solution.
+
+Completion: every diagnostic task has an explicit delivery mode; a `diagnose-and-fix` task has either verified remediation or an open, controller-owned remedy path.
 
 ## Precision writing contract
 
@@ -141,6 +151,7 @@ Every initial prompt must include:
 ```text
 ROLE: execution task for <wave-id>/<task-id>
 GOAL: <one measurable outcome>
+DELIVERY: <diagnose-only | diagnose-and-fix | change | review>
 SCOPE: <allowed files/systems>; excluded: <explicit exclusions>
 OWNERSHIP: exclusive owner of <files/systems>; do not edit hot/shared owners
 DEPENDENCIES: <accepted prerequisites and base state>
@@ -176,7 +187,7 @@ Completion: the controller can name the current goal, non-goals, accepted facts,
 
 ## Review, rework, acceptance, and reclamation
 
-1. The controller reviews a `ready-for-review` task before acceptance: inspect the bounded diff/evidence and rerun the one check most likely to falsify the result.
+1. The controller reviews a `ready-for-review` task before acceptance: inspect the bounded diff/evidence and rerun the one check most likely to falsify the result. A `diagnose-only` task needs cause evidence and its requested report; a `diagnose-and-fix` task needs cause evidence, a bounded remedy, and passed remediation proof. Cause evidence alone is not accepted delivery for `diagnose-and-fix`.
 2. If the task needs correction, update its row to `rework` and send one complete `R1` to the same task: `EXPECTED: <acceptance test>; OBSERVED: <evidence>; ACTION: <bounded correction>; RETURN: <focused proof>`. Keep its title, ledger row, worktree, and ownership; the task returns to `ready-for-review` only after focused proof. Do not create a replacement task for ordinary rework.
 3. Only the controller may mark `accepted`. Acceptance means the task result passed its promised proof; it does not yet mean the task is reclaimable. Immediately add one four-line Acceptance Capsule to the ledger; omit anything a later controller does not need.
 4. Integrate accepted code in the controller's authorized surface, or explicitly record `no-integration` for a read-only task. Mark `integrated` only after that boundary is complete.
