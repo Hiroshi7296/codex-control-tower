@@ -6,9 +6,9 @@
 
 ![How Codex Control Tower helps](skills/codex-control-tower/assets/control-tower-benefits.svg)
 
-`codex-control-tower` helps you guide independent Codex Desktop tasks as one calm, purposeful wave. It decides when parallel work is genuinely worthwhile, keeps each task focused, and makes sure the result is reviewed and closed out.
+`codex-control-tower` helps you guide independent Codex Desktop tasks as one calm, purposeful wave. It moves bounded work to lower-cost execution tasks when that saves controller attention or cost, runs independent work together when useful, and makes sure the result is reviewed and closed out.
 
-Current release: `1.3.0` · [MIT License](LICENSE)
+Current release: `1.4.0` · [MIT License](LICENSE)
 
 ## Why this exists
 
@@ -28,7 +28,7 @@ It is not a permanent answer. As models gain longer contexts without losing qual
 
 ## Why people use it
 
-- **Know when to parallelize.** It keeps simple work simple instead of splitting work just because more agents are available.
+- **Spend expensive attention deliberately.** It keeps decisions and acceptance in the tower, while moving bounded execution to lower-cost tasks when the total economics work.
 - **Keep every task clear.** Each task receives one outcome, one owner, and one next step.
 - **Finish with confidence.** Work is reviewed, corrected when needed, and closed out only after a clear decision.
 - **Turn findings into fixes.** Unless the user explicitly asks for a report, an investigation continues through a bounded remedy and proof—not just a diagnosis.
@@ -37,7 +37,7 @@ It is not a permanent answer. As models gain longer contexts without losing qual
 
 | Use it when | Keep work in one conversation when |
 | --- | --- |
-| You have two or more independent outcomes that can move forward at the same time. | The work shares one decision, one file area, or needs frequent back-and-forth. |
+| You have one or more bounded outcomes that can move outside the tower; two or more can overlap. | The work shares one decision, one file area, or needs frequent back-and-forth. |
 | You want a visible owner and a clear finish for each task. | The change is small, urgent, or faster to complete directly. |
 | You need to coordinate a longer piece of work without losing the thread. | Parallel coordination would cost more time than it saves. |
 
@@ -71,7 +71,7 @@ The installer never replaces an existing `handoff`. It also refuses to replace a
 
 ## What a wave feels like
 
-1. **Decide** — Confirm that parallel work will genuinely help.
+1. **Decide** — Keep irreducible decisions in the tower; delegate bounded execution when it reduces total cost or attention.
 2. **Direct** — Give each task a focused outcome and a clear owner.
 3. **Finish** — Review the result, handle any correction in place, then close the wave with confidence.
 

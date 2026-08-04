@@ -1,36 +1,38 @@
 ---
 name: codex-control-tower
-description: Coordinate independent Codex Desktop tasks only when parallelism has a clear efficiency gain. Use when the user asks to start parallel tasks, 开启并行任务, 多会话协作, 並列タスクを開始, 複数セッションで協業, タスク wave を管理, タスクを監視, manage a task wave, monitor tasks, or close a task lifecycle.
+description: Coordinate independent Codex Desktop tasks when delegation reduces controller attention cost or safely speeds completion. Use when the user asks to start parallel tasks, 开启并行任务, 多会话协作, 並列タスクを開始, 複数セッションで協業, タスク wave を管理, タスクを監視, manage a task wave, monitor tasks, or close a task lifecycle.
 metadata:
-  version: 1.3.0
+  version: 1.4.0
 ---
 
 # Codex Control Tower
 
-Use independent Codex tasks for **context isolation with a net speedup**. The controller is the tower: it decides whether to split, owns the dependency/ownership map, reviews results, directs rework, integrates accepted work, and reclaims task resources. An execution task owns one bounded slice only.
+Use independent Codex tasks for **context isolation with a net controller-attention, cost, or time gain**. The controller is the tower: it decides what to retain, what to delegate, which execution tasks can run together, reviews results, directs rework, integrates accepted work, and reclaims task resources. An execution task owns one bounded slice only.
 
-## Efficiency gate — mandatory before dispatch
+## Cost-weighted delegation gate — mandatory before dispatch
 
-Do not create tasks merely because the user asks for parallelism. First determine whether separate tasks will finish the outcome sooner and more safely than one focused task.
+Do not create tasks merely because the user asks for parallelism. First determine whether moving bounded work out of the controller reduces total cost or controller attention without weakening safety or proof.
 
-Parallelism is justified only when all of these are true:
+Delegation is justified only when all of these are true:
 
-1. At least two meaningful slices can proceed independently for a useful interval.
+1. At least one meaningful slice can proceed outside the controller for a useful interval.
 2. Each slice has a bounded outcome and an exclusive write/system boundary.
-3. Dependencies, integration, communication, and review cost are smaller than the elapsed time saved.
+3. Expected delegation gain is positive: controller attention/cost avoided is greater than execution cost plus controller dispatch, review, and integration cost. When rates are unknown, compare the relative attention and elapsed-time cost conservatively.
 4. Shared-state risk is controlled: no two tasks own the same file, route shell, migration, deployment, user session, browser, or external side effect.
 
-If any condition fails, tell the user briefly why parallelism would reduce efficiency, keep the work serial in the controller, and do not create a ledger or worker task. A request for parallelism is a request to evaluate and use the faster path, not permission to force a split.
+Use `worker-first` for one justified slice. Use `parallel` only when two or more justified slices can overlap without a dependency. Time saved by overlap is an additional benefit, not the only reason to delegate.
 
-Completion: either the controller states the concrete expected gain and passes every condition, or it tells the user why it will proceed serially.
+If any condition fails, tell the user briefly why delegation would cost more than it returns, keep the work serial in the controller, and do not create a ledger or worker task. A request for parallelism is a request to use the best execution route, not permission to force a split.
+
+Completion: either the controller records the concrete expected delegation gain and route, or it tells the user why it will proceed serially.
 
 ## Map the wave
 
 Before opening a task, create a controller-owned task map with every proposed slice:
 
-| Task | Delivery | Outcome | Exclusive files/systems | Dependency | Verification | Browser / side-effect owner |
-| --- | --- | --- | --- | --- | --- | --- |
-| `<task-id>` | `<diagnose-only | diagnose-and-fix | change | review>` | `<measurable result>` | `<explicit boundary>` | `<accepted prerequisite>` | `<focused proof>` | `<controller / isolated fixture>` |
+| Task | Route | Delivery | Outcome | Exclusive files/systems | Dependency | Verification | Browser / side-effect owner |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `<task-id>` | `<worker-first | parallel>` | `<diagnose-only | diagnose-and-fix | change | review>` | `<measurable result>` | `<explicit boundary>` | `<accepted prerequisite>` | `<focused proof>` | `<controller / isolated fixture>` |
 
 Keep coupled edits, hot files, migrations, deploys, user/product decisions, integration, and final acceptance in the controller. Browser control and authenticated/shared-data actions have one explicit owner; default them to the controller. A task without an exclusive boundary remains serial or is merged into its owner task.
 
@@ -63,10 +65,10 @@ Completion: every controller-written transfer can be acted on without resolving 
 Use model capacity according to ownership, not as a blanket quality setting:
 
 - **Controller / tower:** default to `gpt-5.6-sol` with `high` effort. The controller owns the efficiency gate, task-map design, shared-risk decisions, acceptance, integration, and final user communication.
-- **Execution task:** default to `gpt-5.6-terra` with `medium` effort. Use `high` only when the bounded slice has genuine cross-module reasoning, a difficult diagnosis, or a focused rework request that needs it.
+- **Execution task:** default to `gpt-5.6-terra` with `medium` effort. Use `high` only when the bounded slice has genuine cross-module reasoning, a difficult diagnosis, or a focused rework request that needs it. Prefer this lower-cost execution route whenever the delegation gate passes.
 - **Do not assign `xhigh` or higher effort to an ordinary execution slice by default.** More deliberation does not improve a bounded task automatically; it can repeat discovery and verification already owned by the controller, increase tail latency, and erase the expected parallel gain.
 
-If a recommended model or effort is unavailable, preserve the role split rather than treating a larger effort setting as a substitute. Escalate a task to the controller rather than increasing its effort when it discovers a shared ownership conflict, an unresolved product decision, a permission/data-loss/deployment risk, or proof that would broaden its assigned boundary. Record the chosen model and effort in the task map or ledger `Mode` field.
+If a recommended model or effort is unavailable, preserve the role split rather than treating a larger effort setting as a substitute. Escalate a task to the controller rather than increasing its effort when it discovers a shared ownership conflict, an unresolved product decision, a permission/data-loss/deployment risk, or proof that would broaden its assigned boundary. Record the chosen model, effort, and any known controller:worker cost assumption in the task map or ledger `Mode` field. A ratio such as `10:1` is a local assumption, never a universal claim.
 
 Completion: every dispatched writing task has a role-appropriate model/effort budget and a clear escalation condition.
 
@@ -87,7 +89,8 @@ Use this ledger structure:
 
 Controller: <task id/title>
 Goal: <one sentence>
-Expected parallel gain: <what overlaps and why it saves time>
+Cost assumption: <controller:worker ratio | unknown>
+Expected delegation gain: <controller work avoided; execution + dispatch/review cost; overlap benefit if any>
 Ledger storage: <env override | git common-dir | os temp>
 Stop condition: <one sentence>
 Created: <ISO timestamp>
@@ -128,7 +131,7 @@ Created: <ISO timestamp>
 
 The Context Brief is the compact source of truth for this wave; target **160 tokens or fewer**. Update it only when a controller-verified decision or stable fact changes. The ledger is a short-lived controller index, not a second owner plan. Acceptance Capsules retain only what a later controller needs after a task is accepted; they are not task transcripts. Tasks may read the ledger but never change task state, the Context Brief, dependencies, or another task's row. A Git common-dir ledger is shared only by worktrees on the same host; for cross-host work, the controller's task record is authoritative and messages carry only the minimum delta.
 
-Completion: the ledger shows the expected gain, one row per open task, and no duplicated requirements.
+Completion: the ledger shows the cost assumption, expected delegation gain, one row per open task, and no duplicated requirements.
 
 ## Prepare a contextual handoff when it earns its cost
 
