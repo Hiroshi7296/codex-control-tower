@@ -2,7 +2,7 @@
 name: codex-control-tower
 description: Coordinate independent Codex Desktop tasks when delegation reduces controller attention cost or safely speeds completion. Use when the user asks to start parallel tasks, 开启并行任务, 多会话协作, 並列タスクを開始, 複数セッションで協業, タスク wave を管理, タスクを監視, manage a task wave, monitor tasks, or close a task lifecycle.
 metadata:
-  version: 1.5.0
+  version: 1.5.1
 ---
 
 # Codex Control Tower
@@ -188,7 +188,7 @@ Completion: every task has a current cursor and one lifecycle state with an acti
 
 When a task returns `blocked`, the tower must verify the evidence, write its `B<n>` ledger entry, and ask the user for the recorded decision. Keep the task active, its worktree intact, and its context available while awaiting the answer.
 
-The request must offer only bounded next routes: resume the same task with a decision, create one linked remedy task, narrow or change scope, or explicitly stop and archive. Do not mark a blocked task `accepted`, `integrated`, `archived`, or `reclaimed` without the user’s explicit stop/acceptance decision.
+The request must offer only bounded next routes: resume the same task with a decision, create one linked remedy task, narrow or change scope, or explicitly stop and archive. Do not mark a blocked task `accepted`, `integrated`, `archived`, or `reclaimed` without a controller acceptance after the blocker is resolved, or an explicit user stop decision.
 
 Completion: every blocked task has a visible user decision request and no blocked task is treated as terminal.
 
@@ -210,7 +210,7 @@ Completion: the controller can name the current goal, non-goals, accepted facts,
 
 Use `codex_app__fork_thread` only when completed history is valuable for a genuinely separate objective; forks exclude active unfinished turns. Use `codex_app__handoff_thread` only to relocate a task/Git state; it interrupts a running task and must be tracked with `codex_app__get_handoff_status`. There is no exposed force-close operation: ask a task to stop with a follow-up prompt; archiving is housekeeping, not cancellation.
 
-Completion: no task is archived or reclaimed before controller acceptance plus integration/no-integration disposition or an explicit user stop decision; every rework stays attached to its original task identity.
+Completion: no task is archived or reclaimed before controller acceptance plus integration/no-integration disposition, or an explicit user stop decision; every rework stays attached to its original task identity.
 
 ## Close the wave
 

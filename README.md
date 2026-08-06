@@ -8,7 +8,7 @@
 
 `codex-control-tower` helps you guide independent Codex Desktop tasks as one calm, purposeful wave. It moves bounded work to lower-cost execution tasks when that saves controller attention or cost, runs independent work together when useful, and makes sure the result is reviewed and closed out.
 
-Current release: `1.5.0` · [MIT License](LICENSE)
+Current release: `1.5.1` · [MIT License](LICENSE)
 
 ## Why this exists
 
