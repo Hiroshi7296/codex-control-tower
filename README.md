@@ -8,7 +8,7 @@
 
 `codex-control-tower` helps you guide independent Codex Desktop tasks as one calm, purposeful wave. It moves bounded work to lower-cost execution tasks when that saves controller attention or cost, runs independent work together when useful, and makes sure the result is reviewed and closed out.
 
-Current release: `1.5.1` · [MIT License](LICENSE)
+Current release: `1.6.0` · [MIT License](LICENSE)
 
 ## Why this exists
 
@@ -30,9 +30,28 @@ It is not a permanent answer. As models gain longer contexts without losing qual
 
 - **Spend expensive attention deliberately.** It keeps decisions and acceptance in the tower, while moving bounded execution to lower-cost tasks when the total economics work.
 - **Keep every task clear.** Each task receives one outcome, one owner, and one next step.
+- **Do not lose live work.** A lightweight task tree scans every active leaf; a dependency-aware review queue makes completed work visible in the right order.
 - **Finish with confidence.** Work is reviewed, corrected when needed, and closed out only after a clear decision.
 - **Keep blockers visible.** A blocked task stays open while the tower asks the user for a bounded decision; it is never silently treated as a failed finish.
 - **Turn findings into fixes.** Unless the user explicitly asks for a report, an investigation continues through a bounded remedy and proof—not just a diagnosis.
+
+## See the task tree
+
+```text
+Wave: Improve checkout
+├─ Storefront review
+│  ├─ A — visual audit                 reviewing
+│  └─ B — checkout flow                ready for review
+├─ Payments service
+│  └─ C — API correction               in progress
+└─ Launch research
+   ├─ D — policy scan                  in progress
+   └─ E — competitor notes             planned
+
+Review queue: B → (C after B) → D
+```
+
+The tower scans every live leaf, then reviews work that unblocks another task before the rest of the queue. New activity on C does not make B disappear.
 
 ## Is it for you?
 

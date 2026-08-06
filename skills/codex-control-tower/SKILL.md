@@ -2,7 +2,7 @@
 name: codex-control-tower
 description: Coordinate independent Codex Desktop tasks when delegation reduces controller attention cost or safely speeds completion. Use when the user asks to start parallel tasks, 开启并行任务, 多会话协作, 並列タスクを開始, 複数セッションで協業, タスク wave を管理, タスクを監視, manage a task wave, monitor tasks, or close a task lifecycle.
 metadata:
-  version: 1.5.1
+  version: 1.6.0
 ---
 
 # Codex Control Tower
@@ -30,9 +30,9 @@ Completion: either the controller records the concrete expected delegation gain 
 
 Before opening a task, create a controller-owned task map with every proposed slice:
 
-| Task | Route | Delivery | Outcome | Exclusive files/systems | Dependency | Verification | Browser / side-effect owner |
+| Group | Task | Route | Delivery | Outcome | Exclusive files/systems | Dependency | Verification | Browser / side-effect owner |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `<task-id>` | `<worker-first | parallel>` | `<diagnose-only | diagnose-and-fix | change | review>` | `<measurable result>` | `<explicit boundary>` | `<accepted prerequisite>` | `<focused proof>` | `<controller / isolated fixture>` |
+| `<group-id>` | `<task-id>` | `<worker-first | parallel>` | `<diagnose-only | diagnose-and-fix | change | review>` | `<measurable result>` | `<explicit boundary>` | `<accepted prerequisite>` | `<focused proof>` | `<controller / isolated fixture>` |
 
 Keep coupled edits, hot files, migrations, deploys, user/product decisions, integration, and final acceptance in the controller. Browser control and authenticated/shared-data actions have one explicit owner; default them to the controller. A task without an exclusive boundary remains serial or is merged into its owner task.
 
@@ -104,9 +104,22 @@ Created: <ISO timestamp>
 - Acceptance: <proof that completes this wave>
 - Question: <owner + exact question>; blocks <task-id> | none
 
-| Task | Task ID | Host | Mode | Scope / exclusive files | Depends on | State | Evidence / next action |
-| --- | --- | --- | --- | --- | --- | --- |
-| <task-id> | pending | local | read-only / worktree-write | <bounded scope> | none | planned | <dispatch condition> |
+| Group | Task | Task ID | Host | Mode | Scope / exclusive files | Depends on | State | Last checked | Evidence / next controller action |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| <group-id> | <task-id> | pending | local | read-only / worktree-write | <bounded scope> | none | planned | <ISO timestamp> | <dispatch condition> |
+
+## Active task tree
+
+- `<group-id>` — <one outcome>; state: <derived open | ready | closed>
+  - `<task-id>` — `<state>`; next: <controller action>
+
+The flat task table is the only state source. The task tree is a compact coverage view: it groups leaf tasks by outcome, has no independent state, and must contain every non-reclaimed row exactly once. A group is `open` while any leaf is `planned`, `dispatching`, `running`, `rework`, or `blocked`; `ready` when only `ready-for-review` leaves remain; `closed` only when every leaf is `reclaimed`. Do not create a group with one leaf unless it improves review ordering.
+
+## Review queue
+
+- Q<n>: <task-id>; reason: <ready-for-review | unblocks task-id>; queued: <ISO timestamp>
+
+Queue every `ready-for-review` leaf once. Review a ready leaf that unblocks another task first; otherwise review the earliest queued task. Remove an entry only when that leaf returns to `running`/`rework` or receives final disposition.
 
 ## Controller decisions / conflicts
 
@@ -135,7 +148,7 @@ Created: <ISO timestamp>
 
 The Context Brief is the compact source of truth for this wave; target **160 tokens or fewer**. Update it only when a controller-verified decision or stable fact changes. The ledger is a short-lived controller index, not a second owner plan. Acceptance Capsules retain only what a later controller needs after a task is accepted; they are not task transcripts. Tasks may read the ledger but never change task state, the Context Brief, dependencies, or another task's row. A Git common-dir ledger is shared only by worktrees on the same host; for cross-host work, the controller's task record is authoritative and messages carry only the minimum delta.
 
-Completion: the ledger shows the cost assumption, expected delegation gain, one row per open task, and no duplicated requirements.
+Completion: the ledger shows the cost assumption, expected delegation gain, one row per open task, a complete derived task tree, and no duplicated requirements.
 
 ## Prepare a contextual handoff when it earns its cost
 
@@ -175,14 +188,20 @@ Record ready task ID, host ID, mode, exact checkout/base state, and `running` in
 
 Completion: all dispatched tasks have a ready task ID, explicit ownership, and a ledger state of `running`.
 
-## Pull progress without importing noise
+## Pull progress: coverage scan, then focused review
 
-1. Use `codex_app__wait_threads` for up to eight active tasks with current cursors. Use `timeoutMs: 0` for a snapshot; otherwise use a bounded wait. Retain returned cursors.
-2. On completion, attention, or a ledger conflict, use `codex_app__read_thread` only for that task with a small `turnLimit` and bounded output.
-3. Update the ledger with controller-verified facts only. Valid lifecycle states are: `planned → dispatching → running → ready-for-review → rework → ready-for-review → accepted → integrated → archived → reclaimed`; `blocked` is an active, non-terminal state and requires one `B<n>` entry in `User decisions required`.
-4. Use `codex_app__send_message_to_thread` only for a targeted clarification, one consolidated `R1` rework request, acceptance disposition, or stop request. It sends a new prompt; it cannot insert into historical turns.
+Keep **4–8 live leaves** (`dispatching`, `running`, `ready-for-review`, `rework`, or `blocked`) when justified work exists. Keep excess independent slices `planned`; dispatch the next eligible leaf after a live leaf receives final disposition or needs no controller attention. This bounds monitoring cost while preserving cheap execution parallelism.
 
-Completion: every task has a current cursor and one lifecycle state with an actionable next owner.
+For each controller cycle, including after a task event and before replying that a wave is complete:
+
+1. Use one `codex_app__wait_threads` call for up to eight live tasks with current cursors. Use `timeoutMs: 0` for a snapshot; otherwise use a bounded wait. Retain returned cursors.
+2. Run a coverage scan over **every non-reclaimed table row**, not only the task that emitted an event. For each leaf, retain its cursor, confirm its lifecycle state, set `Last checked`, and name its next controller action. Read a task with `codex_app__read_thread` only when its cursor changed, it needs attention, its recorded state/action is stale, or it is next in the review queue; use a small `turnLimit` and bounded output.
+3. Derive the Active task tree from those rows. Every live leaf must appear once. A parent group cannot close while a leaf is live; a wave cannot close while any group is `open` or `ready`.
+4. Queue each newly `ready-for-review` leaf. Review the queue in dependency-unblocking order, then FIFO. Do not let a newly arrived event skip an older ready leaf unless it unblocks a dependency.
+5. Update the ledger with controller-verified facts only. Valid lifecycle states are: `planned → dispatching → running → ready-for-review → rework → ready-for-review → accepted → integrated → archived → reclaimed`; `blocked` is an active, non-terminal state and requires one `B<n>` entry in `User decisions required`.
+6. Use `codex_app__send_message_to_thread` only for a targeted clarification, one consolidated `R1` rework request, acceptance disposition, or stop request. It sends a new prompt; it cannot insert into historical turns.
+
+Completion: every non-reclaimed task has a current cursor, state, last-checked timestamp, and actionable controller next step; the tree and review queue match the flat table.
 
 ## Escalate blockers before any closure
 
@@ -214,6 +233,6 @@ Completion: no task is archived or reclaimed before controller acceptance plus i
 
 ## Close the wave
 
-After every row is `reclaimed`, summarize to the user: the efficiency gain achieved, accepted outcomes, direct proof, rework history, cleanup, and the small set of Acceptance Capsules worth carrying into the next wave. If the project has a canonical project record, copy only those carry-forward capsules there; otherwise keep them in the durable final summary. Delete only the resolved `<ledger-root>/<wave-id>/` directory after this summary is durable in the controller task. A `blocked` row prevents wave closure and ledger deletion until the user resolves its recorded decision.
+After every row is `reclaimed` and every task group is `closed`, summarize to the user: the efficiency gain achieved, accepted outcomes, direct proof, rework history, cleanup, and the small set of Acceptance Capsules worth carrying into the next wave. If the project has a canonical project record, copy only those carry-forward capsules there; otherwise keep them in the durable final summary. Delete only the resolved `<ledger-root>/<wave-id>/` directory after this summary is durable in the controller task. A `blocked` row prevents wave closure and ledger deletion until the user resolves its recorded decision.
 
 Completion: no live task lacks a disposition, no accepted task has premature cleanup, and the ledger is deleted only after every row is reclaimed.
