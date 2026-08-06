@@ -29,7 +29,7 @@ const translations = ['README.md', 'README.zh-CN.md', 'README.ja.md'];
 const languageNav = '[English](README.md) | [中文](README.zh-CN.md) | [日本語](README.ja.md)';
 
 if (!/^---\nname: codex-control-tower\n/m.test(skill)) errors.push('skills/codex-control-tower/SKILL.md has invalid name metadata.');
-if (!/version: 1\.4\.0/.test(skill)) errors.push('skills/codex-control-tower/SKILL.md is missing version 1.4.0 metadata.');
+if (!/version: 1\.5\.0/.test(skill)) errors.push('skills/codex-control-tower/SKILL.md is missing version 1.5.0 metadata.');
 if (!/^---\nname: handoff\n/m.test(handoff)) errors.push('skills/handoff/SKILL.md has invalid name metadata.');
 if (/(argument-hint|disable-model-invocation)/.test(handoff)) errors.push('handoff contains unsupported Codex front matter.');
 for (const marker of ['## Compact transfer contract', '<focus>', '<facts>', '<decisions>', '<next>', '<blocker>', '<ask>', '<skills>']) {
@@ -37,14 +37,14 @@ for (const marker of ['## Compact transfer contract', '<focus>', '<facts>', '<de
 }
 if (!english.includes('MIT License') || !english.includes('Matt Pocock')) errors.push('README is missing license or attribution text.');
 if (skill.includes('thread-control-tower') || skill.includes('codex-thread-control-tower')) errors.push('SKILL.md contains an obsolete identifier.');
-for (const heading of ['## Cost-weighted delegation gate', '## Diagnosis delivery gate', '## Precision writing contract', '## Context brief', '## Acceptance capsules', '## Recover after compression or a controller change']) {
+for (const heading of ['## Cost-weighted delegation gate', '## Diagnosis delivery gate', '## Precision writing contract', '## Context brief', '## Acceptance capsules', '## Escalate blockers before any closure', '## Recover after compression or a controller change']) {
   if (!skill.includes(heading)) errors.push(`SKILL.md is missing ${heading}.`);
 }
 
 for (const file of translations) {
   const content = read(file);
   if (!content.includes(languageNav)) errors.push(`${file} is missing the language navigation.`);
-  if (!content.includes('1.4.0')) errors.push(`${file} is missing the current version.`);
+  if (!content.includes('1.5.0')) errors.push(`${file} is missing the current version.`);
   if (!content.includes('https://github.com/Hiroshi7296/codex-control-tower')) errors.push(`${file} is missing the canonical repository URL.`);
 }
 

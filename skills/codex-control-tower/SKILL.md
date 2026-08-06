@@ -2,7 +2,7 @@
 name: codex-control-tower
 description: Coordinate independent Codex Desktop tasks when delegation reduces controller attention cost or safely speeds completion. Use when the user asks to start parallel tasks, 开启并行任务, 多会话协作, 並列タスクを開始, 複数セッションで協業, タスク wave を管理, タスクを監視, manage a task wave, monitor tasks, or close a task lifecycle.
 metadata:
-  version: 1.4.0
+  version: 1.5.0
 ---
 
 # Codex Control Tower
@@ -112,6 +112,10 @@ Created: <ISO timestamp>
 
 - <timestamp> — D<n>: <owner chose <choice>; effect: <task IDs/boundary>>
 
+## User decisions required
+
+- B<n>: task <task-id>; observed: <evidence>; decision: <one exact question>; options: <2–3 bounded choices>; effect if delayed: <what remains blocked>
+
 ## Acceptance capsules
 
 ### <task-id> — accepted <timestamp>
@@ -162,7 +166,7 @@ BROWSER / SIDE EFFECTS: <not allowed | isolated fixture only | explicit owner>
 CONTEXT PACK: <handoff path and one-line purpose | initial prompt sufficient>
 CONTEXT BRIEF: <the 2–6 bullets relevant to this task; do not paste the full ledger>
 VERIFY: <one or two focused checks>
-RETURN: ≤120 tokens, one line per field — STATUS: <ready-for-review | blocked>; CHANGE: <artifact + result>; PROOF: <pointer + result>; NEXT: <owner action + acceptance>; ASK: <exact upstream question | none>
+RETURN: ≤120 tokens, one line per field — STATUS: <ready-for-review | blocked>; CHANGE: <artifact + result>; PROOF: <pointer + result>; NEXT: <owner action + acceptance>; ASK: <exact upstream question + 2–3 bounded options | none>
 HANDOFF: Stop at ready-for-review. Preserve the assigned scope and wait for controller review.
 LEDGER: Read-only reference at <path>, if reachable on this host.
 ```
@@ -175,10 +179,18 @@ Completion: all dispatched tasks have a ready task ID, explicit ownership, and a
 
 1. Use `codex_app__wait_threads` for up to eight active tasks with current cursors. Use `timeoutMs: 0` for a snapshot; otherwise use a bounded wait. Retain returned cursors.
 2. On completion, attention, or a ledger conflict, use `codex_app__read_thread` only for that task with a small `turnLimit` and bounded output.
-3. Update the ledger with controller-verified facts only. Valid lifecycle states are: `planned → dispatching → running → ready-for-review → rework → ready-for-review → accepted → integrated → archived → reclaimed`; use `blocked` only with the exact decision needed.
+3. Update the ledger with controller-verified facts only. Valid lifecycle states are: `planned → dispatching → running → ready-for-review → rework → ready-for-review → accepted → integrated → archived → reclaimed`; `blocked` is an active, non-terminal state and requires one `B<n>` entry in `User decisions required`.
 4. Use `codex_app__send_message_to_thread` only for a targeted clarification, one consolidated `R1` rework request, acceptance disposition, or stop request. It sends a new prompt; it cannot insert into historical turns.
 
 Completion: every task has a current cursor and one lifecycle state with an actionable next owner.
+
+## Escalate blockers before any closure
+
+When a task returns `blocked`, the tower must verify the evidence, write its `B<n>` ledger entry, and ask the user for the recorded decision. Keep the task active, its worktree intact, and its context available while awaiting the answer.
+
+The request must offer only bounded next routes: resume the same task with a decision, create one linked remedy task, narrow or change scope, or explicitly stop and archive. Do not mark a blocked task `accepted`, `integrated`, `archived`, or `reclaimed` without the user’s explicit stop/acceptance decision.
+
+Completion: every blocked task has a visible user decision request and no blocked task is treated as terminal.
 
 ## Recover after compression or a controller change
 
@@ -194,14 +206,14 @@ Completion: the controller can name the current goal, non-goals, accepted facts,
 2. If the task needs correction, update its row to `rework` and send one complete `R1` to the same task: `EXPECTED: <acceptance test>; OBSERVED: <evidence>; ACTION: <bounded correction>; RETURN: <focused proof>`. Keep its title, ledger row, worktree, and ownership; the task returns to `ready-for-review` only after focused proof. Do not create a replacement task for ordinary rework.
 3. Only the controller may mark `accepted`. Acceptance means the task result passed its promised proof; it does not yet mean the task is reclaimable. Immediately add one four-line Acceptance Capsule to the ledger; omit anything a later controller does not need.
 4. Integrate accepted code in the controller's authorized surface, or explicitly record `no-integration` for a read-only task. Mark `integrated` only after that boundary is complete.
-5. Send the final disposition, archive with `codex_app__set_thread_archived`, unpin if appropriate, and remove a clean worktree/branch only after integration/no-integration is recorded. Preserve dirty or unintegrated work and keep the task ledger row `blocked` or `rework`.
+5. Send the final disposition, archive with `codex_app__set_thread_archived`, unpin if appropriate, and remove a clean worktree/branch only after integration/no-integration is recorded. A blocked task receives no final disposition until the user resolves its `B<n>` decision; preserve its worktree and task context. Preserve dirty or unintegrated work and keep the task ledger row `blocked` or `rework`.
 
 Use `codex_app__fork_thread` only when completed history is valuable for a genuinely separate objective; forks exclude active unfinished turns. Use `codex_app__handoff_thread` only to relocate a task/Git state; it interrupts a running task and must be tracked with `codex_app__get_handoff_status`. There is no exposed force-close operation: ask a task to stop with a follow-up prompt; archiving is housekeeping, not cancellation.
 
-Completion: no task is archived or reclaimed before controller acceptance plus integration/no-integration disposition; every rework stays attached to its original task identity.
+Completion: no task is archived or reclaimed before controller acceptance plus integration/no-integration disposition or an explicit user stop decision; every rework stays attached to its original task identity.
 
 ## Close the wave
 
-After every row is `reclaimed` or has a recorded blocker, summarize to the user: the efficiency gain achieved, accepted outcomes, direct proof, rework history, blocked items, cleanup, and the small set of Acceptance Capsules worth carrying into the next wave. If the project has a canonical project record, copy only those carry-forward capsules there; otherwise keep them in the durable final summary. Delete only the resolved `<ledger-root>/<wave-id>/` directory after this summary is durable in the controller task.
+After every row is `reclaimed`, summarize to the user: the efficiency gain achieved, accepted outcomes, direct proof, rework history, cleanup, and the small set of Acceptance Capsules worth carrying into the next wave. If the project has a canonical project record, copy only those carry-forward capsules there; otherwise keep them in the durable final summary. Delete only the resolved `<ledger-root>/<wave-id>/` directory after this summary is durable in the controller task. A `blocked` row prevents wave closure and ledger deletion until the user resolves its recorded decision.
 
-Completion: no live task lacks a disposition, no accepted task has premature cleanup, and the ledger is deleted or retained solely for a recorded blocker.
+Completion: no live task lacks a disposition, no accepted task has premature cleanup, and the ledger is deleted only after every row is reclaimed.
